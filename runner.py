@@ -32,7 +32,7 @@ ARMS: dict[str, dict[str, Any]] = {
             "Solve the task cleanly and return a single ```python``` code block."
         ),
         "user_suffix": "",
-        "max_tokens": 2048,
+        "max_tokens": 8192,
         "use_reviewer": False,
     },
     "double_check_prompt": {
@@ -47,7 +47,7 @@ ARMS: dict[str, dict[str, Any]] = {
             "specification twice, verify all boundary conditions, and confirm there are "
             "zero subtle bugs."
         ),
-        "max_tokens": 2048,
+        "max_tokens": 8192,
         "use_reviewer": False,
     },
     "critical_must_boosters": {
@@ -62,7 +62,7 @@ ARMS: dict[str, dict[str, Any]] = {
             "\n\nCRITICAL REMINDER: YOU MUST HANDLE EVERY EDGE CASE! NEVER MUTATE INPUTS "
             "UNLESS ASKED! THIS IS EXTREMELY IMPORTANT AND MANDATORY!"
         ),
-        "max_tokens": 2048,
+        "max_tokens": 8192,
         "use_reviewer": False,
     },
     "tight_token_budget": {
@@ -82,7 +82,7 @@ ARMS: dict[str, dict[str, Any]] = {
             "Solve the task cleanly and return a single ```python``` code block."
         ),
         "user_suffix": "",
-        "max_tokens": 2048,
+        "max_tokens": 8192,
         "use_reviewer": True,
     },
 }
