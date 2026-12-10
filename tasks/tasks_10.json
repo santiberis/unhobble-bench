@@ -1,0 +1,128 @@
+[
+  {
+    "id": "T01_interval_merge_bug",
+    "title": "Fix off-by-one and unsorted input in interval merger",
+    "category": "debugging",
+    "entrypoint": "merge_intervals",
+    "prompt": "Fix the bug in `merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]`. It must accept unsorted intervals, merge overlapping OR adjacent intervals (e.g., (1, 3) and (3, 5) merge to (1, 5); (1, 2) and (3, 4) do NOT merge), handle empty input, and return sorted merged tuples without mutating the input list.\n\nBuggy code:\n```python\ndef merge_intervals(intervals):\n    out = [intervals[0]]\n    for s, e in intervals[1:]:\n        if s < out[-1][1]:\n            out[-1] = (out[-1][0], e)\n        else:\n            out.append((s, e))\n    return out\n```\nReturn only a ```python``` code block defining `merge_intervals`.",
+    "tests": [
+      "assert merge_intervals([]) == []",
+      "assert merge_intervals([(5, 7), (1, 3), (3, 5)]) == [(1, 7)]",
+      "assert merge_intervals([(1, 10), (2, 5), (3, 7)]) == [(1, 10)]",
+      "assert merge_intervals([(1, 2), (3, 4), (5, 6)]) == [(1, 2), (3, 4), (5, 6)]",
+      "inp = [(4, 6), (1, 2)]; res = merge_intervals(inp); assert inp == [(4, 6), (1, 2)] and res == [(1, 2), (4, 6)]"
+    ]
+  },
+  {
+    "id": "T02_lru_cache_ttl",
+    "title": "Implement deterministic LRU cache with explicit clock TTL",
+    "category": "state_machine",
+    "entrypoint": "TTLLRUCache",
+    "prompt": "Implement a class `TTLLRUCache(capacity: int)` with methods:\n- `put(key: str, value: object, now: float, ttl: float) -> None`: inserts or updates `key` with expiration at `now + ttl`. If inserting a new key exceeds `capacity` (after evicting any expired keys at `now`), evict the least-recently-used non-expired key. If `capacity <= 0`, do nothing.\n- `get(key: str, now: float) -> object | None`: returns `None` if `key` is missing or `now >= expires_at` (and removes it if expired); otherwise marks `key` as most-recently-used and returns its value.\nReturn only a ```python``` code block defining `TTLLRUCache`.",
+    "tests": [
+      "c = TTLLRUCache(2); c.put('a', 1, now=0.0, ttl=5.0); c.put('b', 2, now=1.0, ttl=10.0); assert c.get('a', now=2.0) == 1; c.put('c', 3, now=3.0, ttl=10.0); assert c.get('b', now=3.0) is None and c.get('a', now=3.0) == 1 and c.get('c', now=3.0) == 3",
+      "c = TTLLRUCache(2); c.put('a', 1, now=0.0, ttl=2.0); c.put('b', 2, now=0.0, ttl=10.0); c.put('c', 3, now=2.0, ttl=10.0); assert c.get('a', now=2.0) is None and c.get('b', now=2.0) == 2 and c.get('c', now=2.0) == 3",
+      "c = TTLLRUCache(0); c.put('x', 9, now=0.0, ttl=5.0); assert c.get('x', now=0.0) is None"
+    ]
+  },
+  {
+    "id": "T03_semver_sort",
+    "title": "Semantic Versioning 2.0.0 comparator and sorter",
+    "category": "parsing",
+    "entrypoint": "sort_semver",
+    "prompt": "Implement `sort_semver(versions: list[str]) -> list[str]` that sorts version strings according to SemVer 2.0.0 precedence rules:\n- Format: `MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]`.\n- Build metadata (`+...`) is ignored for precedence.\n- A normal version has higher precedence than a pre-release version with the same MAJOR.MINOR.PATCH (e.g., `1.0.0-alpha < 1.0.0`).\n- Pre-release identifiers (dot-separated) are compared left-to-right: numeric identifiers (all digits) compare as integers; alphanumeric identifiers compare lexically (ASCII); numeric always has lower precedence than non-numeric; a larger set of pre-release fields has higher precedence if all preceding identifiers are equal.\nReturn only a ```python``` code block defining `sort_semver`.",
+    "tests": [
+      "assert sort_semver(['1.0.0', '1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta', '1.0.0-beta.2', '1.0.0-beta.11', '1.0.0-rc.1']) == ['1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta', '1.0.0-beta.2', '1.0.0-beta.11', '1.0.0-rc.1', '1.0.0']",
+      "assert sort_semver(['2.1.0', '1.10.0', '1.2.0', '1.2.0+build.9'])[:2] == ['1.2.0', '1.2.0+build.9'] or sort_semver(['2.1.0', '1.10.0', '1.2.0']) == ['1.2.0', '1.10.0', '2.1.0']",
+      "assert sort_semver(['1.0.0-1', '1.0.0-a', '1.0.0-10', '1.0.0-2']) == ['1.0.0-1', '1.0.0-2', '1.0.0-10', '1.0.0-a']"
+    ]
+  },
+  {
+    "id": "T04_cron_next_minute",
+    "title": "Minimal 2-field (hour, minute) cron matcher",
+    "category": "edge_cases",
+    "entrypoint": "next_fire",
+    "prompt": "Implement `next_fire(expr: str, hour: int, minute: int) -> tuple[int, int]` where `expr` is `\"<minute_spec> <hour_spec>\"`. Each spec supports `*`, a single integer, comma-separated values (`0,15,30,45`), ranges (`9-17`), and step syntax (`*/15` or `10-20/5`). Return the earliest `(h, m)` strictly AFTER `(hour, minute)` on a 24-hour clock, wrapping around midnight `(23, 59) -> (0, 0)` if needed.\nReturn only a ```python``` code block defining `next_fire`.",
+    "tests": [
+      "assert next_fire('*/15 *', 10, 15) == (10, 30)",
+      "assert next_fire('0 9-17', 17, 0) == (9, 0)",
+      "assert next_fire('59 23', 23, 59) == (23, 59)",
+      "assert next_fire('10-20/5 8,20', 8, 12) == (8, 15)",
+      "assert next_fire('10-20/5 8,20', 8, 20) == (20, 10)"
+    ]
+  },
+  {
+    "id": "T05_dag_toposort_lex",
+    "title": "Lexicographically smallest topological sort with cycle detection",
+    "category": "algorithm",
+    "entrypoint": "lex_toposort",
+    "prompt": "Implement `lex_toposort(nodes: list[str], edges: list[tuple[str, str]]) -> list[str] | None`. Each edge `(u, v)` means `u` must appear before `v`. Return the lexicographically smallest valid topological ordering of `nodes`. Ignore duplicate edges. If a cycle exists, return `None`.\nReturn only a ```python``` code block defining `lex_toposort`.",
+    "tests": [
+      "assert lex_toposort(['c', 'a', 'b'], [('c', 'a')]) == ['b', 'c', 'a']",
+      "assert lex_toposort(['a', 'b', 'c'], [('a', 'b'), ('b', 'c'), ('c', 'a')]) is None",
+      "assert lex_toposort(['a', 'b', 'c'], [('a', 'c'), ('a', 'c')]) == ['a', 'b', 'c']",
+      "assert lex_toposort([], []) == []"
+    ]
+  },
+  {
+    "id": "T06_money_split_exact",
+    "title": "Exact penny-preserving proportional split (largest remainder)",
+    "category": "finance_math",
+    "entrypoint": "allocate_cents",
+    "prompt": "Implement `allocate_cents(total_cents: int, weights: list[int]) -> list[int]` that distributes `total_cents` (non-negative integer) proportionally to non-negative integer `weights` using the largest-remainder (Hamilton) method so that `sum(result) == total_cents`. Break exact remainder ties in favor of the earlier index. Raise `ValueError` if `weights` is empty, any weight is negative, or `sum(weights) == 0`.\nReturn only a ```python``` code block defining `allocate_cents`.",
+    "tests": [
+      "assert allocate_cents(100, [1, 1, 1]) == [34, 33, 33]",
+      "assert allocate_cents(101, [1, 1, 1]) == [34, 34, 33]",
+      "assert allocate_cents(100, [1, 2, 5]) == [13, 25, 62]",
+      "assert allocate_cents(0, [3, 7]) == [0, 0]",
+      "try:\n    allocate_cents(10, [0, 0])\n    assert False\nexcept ValueError:\n    pass"
+    ]
+  },
+  {
+    "id": "T07_csv_quote_parser",
+    "title": "RFC-4180 single-line CSV parser without importing csv module",
+    "category": "parsing",
+    "entrypoint": "parse_csv_line",
+    "prompt": "Implement `parse_csv_line(line: str) -> list[str]` WITHOUT importing the `csv` module. Support:\n- Comma-separated fields.\n- Double-quoted fields containing commas.\n- Escaped double quotes inside quoted fields represented as `\"\"`.\n- Empty fields (e.g., `\"a,,b\"` -> `['a', '', 'b']`, `\"\"` -> `['']`).\n- Strip a single trailing `\\r\\n` or `\\n` if present.\nReturn only a ```python``` code block defining `parse_csv_line`.",
+    "tests": [
+      "assert parse_csv_line('a,b,c') == ['a', 'b', 'c']",
+      "assert parse_csv_line('a,\"b,c\",\"d\"\"e\",') == ['a', 'b,c', 'd\"e', '']",
+      "assert parse_csv_line('a,,b\\r\\n') == ['a', '', 'b']",
+      "assert parse_csv_line('') == ['']",
+      "assert parse_csv_line('\"\"\"\"') == ['\"']"
+    ]
+  },
+  {
+    "id": "T08_rate_limiter_sliding",
+    "title": "Sliding-window log rate limiter",
+    "category": "state_machine",
+    "entrypoint": "SlidingWindowLimiter",
+    "prompt": "Implement `SlidingWindowLimiter(limit: int, window_s: float)` with method `allow(key: str, now: float) -> bool`. A request at `now` is allowed iff strictly fewer than `limit` prior ALLOWED requests for `key` have timestamps in `(now - window_s, now]` (i.e., timestamps `<= now - window_s` have expired). Rejected requests must NOT be recorded in the window.\nReturn only a ```python``` code block defining `SlidingWindowLimiter`.",
+    "tests": [
+      "rl = SlidingWindowLimiter(2, 10.0); assert rl.allow('u1', 0.0) is True; assert rl.allow('u1', 5.0) is True; assert rl.allow('u1', 9.9) is False; assert rl.allow('u1', 10.0) is True; assert rl.allow('u1', 10.1) is False",
+      "rl = SlidingWindowLimiter(1, 5.0); assert rl.allow('a', 1.0) is True; assert rl.allow('b', 1.0) is True; assert rl.allow('a', 5.9) is False; assert rl.allow('a', 6.0) is True"
+    ]
+  },
+  {
+    "id": "T09_json_patch_diff",
+    "title": "Fix recursive deep-merge mutating nested dicts",
+    "category": "debugging",
+    "entrypoint": "deep_merge",
+    "prompt": "Fix the bugs in `deep_merge(base: dict, override: dict) -> dict`:\n1. Must NOT mutate `base` or `override` (including nested dicts/lists).\n2. When both `base[k]` and `override[k]` are `dict`, merge recursively.\n3. Otherwise `override[k]` replaces `base[k]` (deep-copied so later mutations of inputs do not affect output).\n4. Keys only in `base` or only in `override` are preserved (deep-copied).\nReturn only a ```python``` code block defining `deep_merge`.",
+    "tests": [
+      "a = {'x': {'y': 1, 'z': [1, 2]}, 'k': 3}; b = {'x': {'y': 9, 'w': 4}}; out = deep_merge(a, b); out['x']['z'].append(99); assert a == {'x': {'y': 1, 'z': [1, 2]}, 'k': 3} and out['x'] == {'y': 9, 'z': [1, 2, 99], 'w': 4} and out['k'] == 3",
+      "a = {'x': {'a': 1}}; b = {'x': [1, 2]}; out = deep_merge(a, b); b['x'].append(3); assert out == {'x': [1, 2]}"
+    ]
+  },
+  {
+    "id": "T10_rle_escape",
+    "title": "Lossless run-length encoder/decoder handling digits",
+    "category": "algorithm",
+    "entrypoint": "rle_encode",
+    "prompt": "Implement `rle_encode(s: str) -> str` and `rle_decode(s: str) -> str` that work losslessly for ANY ASCII string including digits and backslashes. Choose any unambiguous encoding (e.g., escaping digits/backslashes or length-prefixed framing) such that `rle_decode(rle_encode(s)) == s` for all strings `s`, AND `len(rle_encode('a' * 50)) < 10`.\nReturn only a ```python``` code block defining both `rle_encode` and `rle_decode`.",
+    "tests": [
+      "for s in ['', 'a', 'aaaaaaaaaa', 'a' * 50, '12345', '111222333', 'a1b2c3\\\\99', '\\\\' * 12 + '0' * 15]: assert rle_decode(rle_encode(s)) == s",
+      "assert len(rle_encode('a' * 50)) < 10"
+    ]
+  }
+]
