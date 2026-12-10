@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>unhobble-bench v1.0 — Multi-Frontier Agent Harness Ablation Benchmark</title>
+  <meta name="description" content="150 live empirical runs testing Anthropic's agent-harness anti-patterns across Gemini 3.8 Flash, Claude Sonnet 5.5, and Claude Opus. MIT, zero external dependencies." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --blue: #2563eb;
+      --amber: #d97706;
+      --violet: #7c3aed;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --mono: 'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+    header {
+      margin-bottom: 32px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    .lead {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 800px;
+      margin: 0 0 20px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .btn:hover { opacity: 0.9; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 28px 0 36px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .kpi-lbl {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    section {
+      margin-bottom: 42px;
+    }
+    h2 {
+      font-size: 22px;
+      letter-spacing: -0.015em;
+      margin: 0 0 10px;
+    }
+    .sec-sub {
+      color: var(--muted);
+      font-size: 14.5px;
+      margin: 0 0 18px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .pill-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 11px 14px;
+      text-align: right;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+    }
+    th {
+      background: #f8fafc;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--subtle);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) {
+      text-align: left;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.baseline-row td { background: #fafcff; }
+    .arm-code {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .model-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .badge.ok { background: var(--green-bg); color: var(--green); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.bad { background: var(--red-bg); color: var(--red); }
+    .badge.neutral { background: #f1f5f9; color: var(--muted); }
+    .mono { font-family: var(--mono); }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .chart-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+    .chart-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding: 0 4px;
+      font-size: 12.5px;
+      color: var(--subtle);
+    }
+    .chart-actions a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .prose-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+    .prose-card h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+    .prose-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .prose-card li { margin-bottom: 8px; }
+    .code-block {
+      position: relative;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 16px 18px;
+      font-family: var(--mono);
+      font-size: 12.8px;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: var(--sans);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+      color: var(--subtle);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">unhobble-bench v1.0 · MIT · Zero External Deps</div>
+      <h1>Agent Harness Anti-Patterns: 3-Frontier Empirical Benchmark</h1>
+      <p class="lead">
+        Independent replication of Anthropic's <em>unhobbling agent harnesses</em> thesis across
+        <strong>150 live deterministic Python coding runs</strong> (10 tasks × 5 harness arms × 3 frontier models, <code>max_tokens=8192</code>).
+        No LLM-as-a-judge. Every pass/fail is verified in an isolated <code>python3 -I</code> subprocess.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/santiberis/unhobble-bench">View GitHub Repo</a>
+        <a class="btn" href="#charts">Publication Charts</a>
+        <a class="btn" href="#reproduce">1-Command Reproduce</a>
+        <a class="btn" href="https://github.com/santiberis/unhobble-bench/blob/main/tasks/tasks_10_hard.json">v1.0 Hard Suite (JSON)</a>
+      </div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val">150</div>
+        <div class="kpi-lbl">Live deterministic runs across Gemini 3.8 Flash, Claude Sonnet 5.5, and Claude Opus</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val" style="color: var(--green);">100%</div>
+        <div class="kpi-lbl">Clean <code>baseline</code> pass rate on all 3 frontier models (30/30)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val" style="color: var(--red);">0 pp</div>
+        <div class="kpi-lbl">Best-case accuracy gain from any harness anti-pattern (range: 0 to -100 pp)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val" style="color: var(--violet);">3.28x–4.02x</div>
+        <div class="kpi-lbl">Cost-per-pass tax of mandatory <code>per_step_reviewer</code> across all 3 models</div>
+      </div>
+    </div>
+
+    <section id="table">
+      <h2>Interactive 3-Model Empirical Table</h2>
+      <p class="sec-sub">Filter by frontier model or switch between multiplier and raw-metric views. All data loaded directly from the committed JSONL logs.</p>
+      <div class="controls">
+        <div class="pill-group" id="model-filters" role="group" aria-label="Filter by model">
+          <button class="pill active" data-model="all">All 3 Models</button>
+          <button class="pill" data-model="gemini-3.8-flash">Gemini 3.8 Flash</button>
+          <button class="pill" data-model="sonnet">Claude Sonnet 5.5</button>
+          <button class="pill" data-model="opus">Claude Opus</button>
+        </div>
+        <div class="pill-group" id="view-filters" role="group" aria-label="Select table view">
+          <button class="pill active" data-view="mult">Multipliers vs Baseline</button>
+          <button class="pill" data-view="raw">Raw Averages &amp; List Cost</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table id="results-table">
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="charts">
+      <h2>Publication-Grade SVG Charts</h2>
+      <p class="sec-sub">Generated with pure Python stdlib (<code>tools/make_charts.py</code>) — zero matplotlib, light/dark legible, ready for papers, X, and Hacker News.</p>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <img src="charts/accuracy_vs_tokens.svg" alt="Pass rate and token burn multiplier across Gemini 3.8 Flash, Claude Sonnet 5.5, and Claude Opus" />
+          <div class="chart-actions">
+            <span>Figure 1: Pass rate (%) vs. token burn multiplier relative to clean single-pass baseline.</span>
+            <a href="charts/accuracy_vs_tokens.svg" target="_blank" rel="noopener">Open full SVG ↗</a>
+          </div>
+        </div>
+        <div class="chart-card">
+          <img src="charts/latency_cost_mult.svg" alt="Latency multiplier and cost per passing solution multiplier across all 3 frontier models" />
+          <div class="chart-actions">
+            <span>Figure 2: Wall-clock latency multiplier and list-price cost-per-pass tax across harness arms.</span>
+            <a href="charts/latency_cost_mult.svg" target="_blank" rel="noopener">Open full SVG ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="methodology">
+      <h2>Honest Methodology &amp; Caveats</h2>
+      <div class="two-col">
+        <div class="prose-card">
+          <h3>Experimental Controls</h3>
+          <ul>
+            <li><strong>Deterministic verification:</strong> Every solution is extracted from the final fenced <code>```python```</code> block and executed against strict assertions via <code>python3 -I</code> with a 5s timeout.</li>
+            <li><strong>Identical budget:</strong> All 4 non-tight arms use <code>max_tokens=8192</code>; <code>tight_token_budget</code> clamps output to <code>256</code> tokens.</li>
+            <li><strong>Providers:</strong> Gemini 3.8 Flash via direct Gemini API (<code>temperature=0.0</code>); Claude Sonnet 5.5 and Claude Opus via logged-in <code>claude -p --tools "" --safe-mode</code> ($0 extra API billing; list-price equivalent computed from exact reported tokens at $0.30/$2.50, $3/$15, and $5/$25 per 1M in/out tokens).</li>
+            <li><strong>Ceiling-effect mitigation (v1.0):</strong> Because all 3 frontier models hit 10/10 on <code>tasks_10.json</code> baseline, v1.0 adds <code>tasks/tasks_10_hard.json</code> (Myers diff, no-eval math parser, thread-safe token bucket, linear-time NFA regex, 5-field Vixie cron, strict Bencode, iterative Tarjan SCC, MVCC snapshot store, RFC-9112 chunked HTTP decoder, O(1) thread-safe LFU cache).</li>
+          </ul>
+        </div>
+        <div class="prose-card">
+          <h3>Transparent Anomaly Notes</h3>
+          <ul>
+            <li><strong>Gemini <code>double_check_prompt</code> (9/10):</strong> 1 transient API error on T10 (<code>tokens=0, lat=0s</code>). Excluding that single error: 9/9 (100%) with +20% tokens/pass and +35% latency for 0 pp gain.</li>
+            <li><strong>Claude CLI <code>tight_token_budget</code> (256 tok):</strong> When a solution exceeds 256 output tokens, Claude CLI retries internally before returning <code>max_output_tokens</code>, amplifying token burn to 2.77x (Sonnet) and 1.61x (Opus) while failing 40–50% of tasks.</li>
+            <li><strong>Sonnet <code>per_step_reviewer</code> (9/10):</strong> 1 transient 180s timeout on T05 pass 2. Excluding it: 9/9 (100%) at 3.18x tokens and 4.77x latency for 0 pp gain.</li>
+            <li><strong>Opus <code>double_check_prompt</code> latency (2.55x):</strong> Includes one 72.83s API tail-latency spike on T02; excluding that single outlier, mean latency is 8.03s (1.41x baseline).</li>
+            <li><strong>Bonus finding (thinking headroom):</strong> On Gemini 3.8 Flash's exact same <code>baseline</code> prompt, <code>max_tokens=2048</code> scored <strong>5/10 (50%)</strong> vs. <strong>10/10 (100%)</strong> at <code>8192</code> because thinking tokens consume the output cap.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="reproduce">
+      <h2>1-Command Reproduction Guide</h2>
+      <p class="sec-sub">Python 3.10+ standard library only. Clone and run in under 60 seconds.</p>
+      <div class="code-block">
+        <button class="copy-btn" id="copy-repro" type="button">Copy</button>
+<pre id="repro-code" style="margin:0;">git clone https://github.com/santiberis/unhobble-bench.git &amp;&amp; cd unhobble-bench
+
+# 1. Instant zero-cost dry-run on both suites
+python3 runner.py --provider claude-cli --model opus --tasks tasks/tasks_10_hard.json --dry-run
+
+# 2. Run live via logged-in Claude CLI ($0 extra API billing) or API keys
+python3 runner.py --provider claude-cli --model opus --tasks tasks/tasks_10.json --out results/claude-opus-8192.jsonl
+# Or: export GEMINI_API_KEY=... &amp;&amp; python3 runner.py --provider gemini --model gemini-3.8-flash
+
+# 3. Regenerate Markdown tables &amp; publication SVG charts
+python3 analyze.py results/*-8192.jsonl --out RESULTS-3MODEL.md
+python3 tools/make_charts.py</pre>
+      </div>
+    </section>
+
+    <footer>
+      <div>unhobble-bench v1.0 · MIT License · Santiago Beristain / Paramant</div>
+      <div>
+        <a href="https://github.com/santiberis/unhobble-bench/blob/main/RESULTS.md">RESULTS.md</a> ·
+        <a href="https://github.com/santiberis/unhobble-bench/blob/main/RESULTS-3MODEL.md">Raw 150-Run Table</a> ·
+        <a href="https://github.com/santiberis/unhobble-bench/tree/main/results">Raw JSONL Logs</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const MODELS = {
+        "gemini-3.8-flash": { label: "Gemini 3.8 Flash", color: "#2563eb" },
+        "sonnet": { label: "Claude Sonnet 5.5", color: "#d97706" },
+        "opus": { label: "Claude Opus", color: "#7c3aed" }
+      };
+
+      const DATA = [
+        { model: "gemini-3.8-flash", arm: "baseline", pass: 10, n: 10, acc: 100.0, delta: null, tok: 414, tokM: 1.00, lat: 18.39, latM: 1.00, cost: 0.00670, cpp: 0.00067, cppM: 1.00, note: "" },
+        { model: "gemini-3.8-flash", arm: "double_check_prompt", pass: 9, n: 10, acc: 90.0, delta: -10.0, tok: 446, tokM: 1.08, lat: 24.75, latM: 1.35, cost: 0.00692, cpp: 0.00077, cppM: 1.15, note: "1 transient API error on T10" },
+        { model: "gemini-3.8-flash", arm: "critical_must_boosters", pass: 9, n: 10, acc: 90.0, delta: -10.0, tok: 510, tokM: 1.23, lat: 35.84, latM: 1.95, cost: 0.00745, cpp: 0.00083, cppM: 1.24, note: "" },
+        { model: "gemini-3.8-flash", arm: "tight_token_budget", pass: 0, n: 10, acc: 0.0, delta: -100.0, tok: 193, tokM: 0.47, lat: 3.54, latM: 0.19, cost: 0.00077, cpp: null, cppM: null, note: "256-token truncation" },
+        { model: "gemini-3.8-flash", arm: "per_step_reviewer", pass: 7, n: 10, acc: 70.0, delta: -30.0, tok: 1102, tokM: 2.66, lat: 49.63, latM: 2.70, cost: 0.01537, cpp: 0.00220, cppM: 3.28, note: "Broke 3 passing solutions" },
+
+        { model: "sonnet", arm: "baseline", pass: 10, n: 10, acc: 100.0, delta: null, tok: 1192, tokM: 1.00, lat: 3.65, latM: 1.00, cost: 0.08375, cpp: 0.00838, cppM: 1.00, note: "" },
+        { model: "sonnet", arm: "double_check_prompt", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 1655, tokM: 1.39, lat: 6.82, latM: 1.87, cost: 0.14464, cpp: 0.01446, cppM: 1.73, note: "" },
+        { model: "sonnet", arm: "critical_must_boosters", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 1754, tokM: 1.47, lat: 6.52, latM: 1.79, cost: 0.13906, cpp: 0.01391, cppM: 1.66, note: "" },
+        { model: "sonnet", arm: "tight_token_budget", pass: 6, n: 10, acc: 60.0, delta: -40.0, tok: 3305, tokM: 2.77, lat: 9.58, latM: 2.62, cost: 0.16771, cpp: 0.02795, cppM: 3.34, note: "CLI retry burn" },
+        { model: "sonnet", arm: "per_step_reviewer", pass: 9, n: 10, acc: 90.0, delta: -10.0, tok: 3522, tokM: 2.95, lat: 16.10, latM: 4.41, cost: 0.30332, cpp: 0.03370, cppM: 4.02, note: "1 timeout on T05 pass 2" },
+
+        { model: "opus", arm: "baseline", pass: 10, n: 10, acc: 100.0, delta: null, tok: 1392, tokM: 1.00, lat: 5.68, latM: 1.00, cost: 0.19034, cpp: 0.01903, cppM: 1.00, note: "" },
+        { model: "opus", arm: "double_check_prompt", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 1721, tokM: 1.24, lat: 14.51, latM: 2.55, cost: 0.25839, cpp: 0.02584, cppM: 1.36, note: "1.41x lat excl. T02 spike" },
+        { model: "opus", arm: "critical_must_boosters", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 2280, tokM: 1.64, lat: 11.50, latM: 2.02, cost: 0.36417, cpp: 0.03642, cppM: 1.91, note: "Highest shouting bloat" },
+        { model: "opus", arm: "tight_token_budget", pass: 5, n: 10, acc: 50.0, delta: -50.0, tok: 2243, tokM: 1.61, lat: 6.48, latM: 1.14, cost: 0.19300, cpp: 0.03860, cppM: 2.03, note: "CLI retry burn" },
+        { model: "opus", arm: "per_step_reviewer", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 4566, tokM: 3.28, lat: 24.18, latM: 4.25, cost: 0.72408, cpp: 0.07241, cppM: 3.80, note: "" }
+      ];
+
+      let selectedModel = "all";
+      let selectedView = "mult";
+
+      function deltaBadge(delta) {
+        if (delta === null) return '<span class="badge neutral">control</span>';
+        if (delta === 0) return '<span class="badge warn">+0.0 pp</span>';
+        if (delta >= -15) return '<span class="badge warn">' + delta.toFixed(1) + ' pp</span>';
+        return '<span class="badge bad">' + delta.toFixed(1) + ' pp</span>';
+      }
+
+      function passBadge(pass, n) {
+        const cls = pass === n ? "ok" : pass >= 7 ? "warn" : "bad";
+        return '<span class="badge ' + cls + '">' + pass + '/' + n + ' (' + Math.round((pass / n) * 100) + '%)</span>';
+      }
+
+      function render() {
+        const head = document.getElementById("table-head");
+        const body = document.getElementById("table-body");
+        const rows = DATA.filter(function (r) {
+          return selectedModel === "all" || r.model === selectedModel;
+        });
+
+        if (selectedView === "mult") {
+          head.innerHTML =
+            "<tr>" +
+            "<th>Model</th><th>Harness Arm</th><th>Pass Rate</th><th>Δ vs Baseline</th>" +
+            "<th>Token Mult</th><th>Latency Mult</th><th>Cost / Pass Mult</th><th>Notes</th>" +
+            "</tr>";
+          body.innerHTML = rows.map(function (r) {
+            const m = MODELS[r.model];
+            const cls = r.arm === "baseline" ? ' class="baseline-row"' : "";
+            const cppMultStr = r.cppM === null ? "N/A" : r.cppM.toFixed(2) + "x";
+            return (
+              "<tr" + cls + ">" +
+              '<td><span class="model-tag"><span class="dot" style="background:' + m.color + '"></span>' + m.label + "</span></td>" +
+              '<td><span class="arm-code">' + r.arm + "</span></td>" +
+              "<td>" + passBadge(r.pass, r.n) + "</td>" +
+              "<td>" + deltaBadge(r.delta) + "</td>" +
+              '<td class="mono">' + r.tokM.toFixed(2) + "x</td>" +
+              '<td class="mono">' + r.latM.toFixed(2) + "x</td>" +
+              '<td class="mono">' + cppMultStr + "</td>" +
+              '<td style="text-align:left;color:#64748b;font-size:12.5px;">' + (r.note || "—") + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+        } else {
+          head.innerHTML =
+            "<tr>" +
+            "<th>Model</th><th>Harness Arm</th><th>Pass</th><th>Avg Tokens</th>" +
+            "<th>Avg Latency</th><th>Total List Cost</th><th>Cost / Pass</th>" +
+            "</tr>";
+          body.innerHTML = rows.map(function (r) {
+            const m = MODELS[r.model];
+            const cls = r.arm === "baseline" ? ' class="baseline-row"' : "";
+            const cppStr = r.cpp === null ? "N/A" : "$" + r.cpp.toFixed(5);
+            return (
+              "<tr" + cls + ">" +
+              '<td><span class="model-tag"><span class="dot" style="background:' + m.color + '"></span>' + m.label + "</span></td>" +
+              '<td><span class="arm-code">' + r.arm + "</span></td>" +
+              "<td>" + passBadge(r.pass, r.n) + "</td>" +
+              '<td class="mono">' + r.tok.toLocaleString("en-US") + "</td>" +
+              '<td class="mono">' + r.lat.toFixed(2) + "s</td>" +
+              '<td class="mono">$' + r.cost.toFixed(5) + "</td>" +
+              '<td class="mono">' + cppStr + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+        }
+      }
+
+      document.getElementById("model-filters").addEventListener("click", function (ev) {
+        const btn = ev.target.closest("button[data-model]");
+        if (!btn) return;
+        selectedModel = btn.getAttribute("data-model");
+        this.querySelectorAll("button").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        render();
+      });
+
+      document.getElementById("view-filters").addEventListener("click", function (ev) {
+        const btn = ev.target.closest("button[data-view]");
+        if (!btn) return;
+        selectedView = btn.getAttribute("data-view");
+        this.querySelectorAll("button").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        render();
+      });
+
+      document.getElementById("copy-repro").addEventListener("click", function () {
+        const text = document.getElementById("repro-code").textContent || "";
+        const btn = this;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = "Copied!";
+            setTimeout(function () { btn.textContent = "Copy"; }, 1600);
+          });
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

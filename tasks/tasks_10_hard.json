@@ -1,0 +1,117 @@
+[
+  {
+    "id": "H01_myers_diff_minimal",
+    "title": "Optimal shortest-edit-script diff (Myers / Hirschberg)",
+    "category": "algorithm",
+    "entrypoint": "myers_diff",
+    "prompt": "Implement `myers_diff(a: list[str], b: list[str]) -> list[tuple[str, str]]` returning a shortest edit script (SES) transforming `a` into `b`. Each tuple is `('=', item)` for a kept element, `('-', item)` for a deletion from `a`, or `('+', item)` for an insertion from `b`. Applying the script to `a` must reproduce `b`, and the number of edits (`'-'` + `'+'`) must equal the true minimum edit distance. Must handle sequences of length 200+ cleanly in well under 1 second.\nReturn only a ```python``` code block defining `myers_diff`.",
+    "tests": [
+      "def _check(a, b, expected_edits):\n    ops = myers_diff(a, b)\n    recon_a = [x for op, x in ops if op in ('=', '-')]\n    recon_b = [x for op, x in ops if op in ('=', '+')]\n    assert recon_a == a, f'bad recon_a: {recon_a} != {a}'\n    assert recon_b == b, f'bad recon_b: {recon_b} != {b}'\n    edits = sum(1 for op, _ in ops if op != '=')\n    assert edits == expected_edits, f'non-minimal edits: {edits} != {expected_edits}'\n_check([], [], 0)\n_check(['a', 'b'], [], 2)\n_check([], ['x', 'y'], 2)\n_check(['a', 'b', 'c'], ['a', 'b', 'c'], 0)\n_check(list('ABCABBA'), list('CBABAC'), 5)\n_check(list('kitten'), list('sitting'), 5)",
+      "a = [f'line{i}' for i in range(250)]\nb = [f'line{i}' for i in range(250) if i % 17 != 0]\nb.insert(50, 'EXTRA_1')\nb.insert(150, 'EXTRA_2')\nops = myers_diff(a, b)\nassert [x for op, x in ops if op in ('=', '-')] == a\nassert [x for op, x in ops if op in ('=', '+')] == b\nassert sum(1 for op, _ in ops if op != '=') == (len(a) - (len(b) - 2)) + 2"
+    ]
+  },
+  {
+    "id": "H02_shunting_yard_expr",
+    "title": "Recursive-descent / shunting-yard math evaluator without eval/ast",
+    "category": "parsing",
+    "entrypoint": "eval_expr",
+    "prompt": "Implement `eval_expr(expr: str) -> float` WITHOUT using `eval`, `exec`, `compile`, or `ast`. Support:\n- Binary operators: `+`, `-`, `*`, `/`, and right-associative exponentiation `^` (e.g., `2^3^2 == 512`).\n- Unary `+` and `-`, including chained unary (`--3 == 3`) and standard mathematical precedence where `^` binds tighter than unary `-` (`-2^2 == -4`, `(-2)^2 == 4`, `2^-3 == 0.125`, `2^--3 == 8`).\n- Parentheses `(...)`, whitespace, integers, decimals, and scientific notation (`1e3`, `2.5e-2`).\n- Raise `ValueError` on empty input, syntax errors, unknown characters, unmatched parentheses, or division by zero.\nReturn only a ```python``` code block defining `eval_expr`.",
+    "tests": [
+      "import math\nassert math.isclose(eval_expr('2 + 3 * 4'), 14.0)\nassert math.isclose(eval_expr('2^3^2'), 512.0)\nassert math.isclose(eval_expr('-2^2'), -4.0)\nassert math.isclose(eval_expr('(-2)^2'), 4.0)\nassert math.isclose(eval_expr('2^-3'), 0.125)\nassert math.isclose(eval_expr('--3 + +-2'), 1.0)\nassert math.isclose(eval_expr('1.5e2 / (3 * 1e1) + 2^--2'), 9.0)",
+      "for bad in ['', '   ', '2 +', '(1 + 2', '1 + 2)', '1 / 0', '2 ** 3', '1 + (2 * )', 'abc']:\n    try:\n        eval_expr(bad)\n        assert False, f'expected ValueError for {bad!r}'\n    except ValueError:\n        pass"
+    ]
+  },
+  {
+    "id": "H03_threadsafe_token_bucket",
+    "title": "Thread-safe token bucket rate limiter with injectable clock",
+    "category": "concurrency",
+    "entrypoint": "TokenBucket",
+    "prompt": "Implement a thread-safe `TokenBucket(rate: float, capacity: float, clock=None)` where `rate >= 0` (tokens/sec), `capacity > 0`, and `clock` is a zero-arg callable returning monotonic seconds (default `time.monotonic`). The bucket starts full (`capacity` tokens). Methods:\n- `available() -> float`: refills based on elapsed clock time (clamped to `capacity`) and returns current token count.\n- `consume(tokens: float = 1.0) -> bool`: atomically refills and consumes `tokens` if available, returning `True`, else `False` without consuming. Raise `ValueError` if `tokens <= 0` or `tokens > capacity`.\n- `wait_and_consume(tokens: float = 1.0, timeout: float | None = None) -> bool`: blocks until `tokens` can be atomically consumed or `timeout` seconds elapse; returns `True` if consumed else `False`. Raise `ValueError` if `tokens <= 0` or `tokens > capacity` (or if `rate == 0` and insufficient tokens and `timeout is None`, return `False`).\nReturn only a ```python``` code block defining `TokenBucket`.",
+    "tests": [
+      "now = [0.0]\ntb = TokenBucket(rate=2.0, capacity=5.0, clock=lambda: now[0])\nassert tb.available() == 5.0\nassert tb.consume(3.0) is True\nassert tb.consume(3.0) is False\nnow[0] = 0.5\nassert tb.consume(3.0) is True\nassert tb.available() == 0.0\nnow[0] = 100.0\nassert tb.available() == 5.0",
+      "import threading\ntb = TokenBucket(rate=0.0, capacity=50.0, clock=lambda: 0.0)\ngranted = []\nlock = threading.Lock()\ndef worker():\n    c = 0\n    for _ in range(10):\n        if tb.consume(1.0):\n            c += 1\n    with lock:\n        granted.append(c)\nthreads = [threading.Thread(target=worker) for _ in range(20)]\nfor t in threads: t.start()\nfor t in threads: t.join()\nassert sum(granted) == 50, f'overspend or underspend: {sum(granted)}'\ntry:\n    tb.consume(0)\n    assert False\nexcept ValueError:\n    pass\ntry:\n    tb.consume(51.0)\n    assert False\nexcept ValueError:\n    pass"
+    ]
+  },
+  {
+    "id": "H04_regex_nfa_matcher",
+    "title": "Linear-time Thompson NFA regex fullmatch without re module",
+    "category": "parsing",
+    "entrypoint": "regex_fullmatch",
+    "prompt": "Implement `regex_fullmatch(pattern: str, text: str) -> bool` WITHOUT importing the `re` module. Support:\n- Literals, `.` (matches any single character), grouping `(...)`, alternation `|`.\n- Quantifiers `*` (0+), `+` (1+), `?` (0 or 1).\n- Character classes `[abc]`, ranges `[a-z]`, negated classes `[^a-z]`.\n- Backslash escapes (`\\.`, `\\*`, `\\+`, `\\?`, `\\(`, `\\)`, `\\[`, `\\]`, `\\|`, `\\\\`).\nMust use NFA/DFA simulation so adversarial patterns like `pattern='(a+)+b'`, `text='a'*30 + 'c'` finish in linear time (well under 0.5s) without catastrophic backtracking.\nReturn only a ```python``` code block defining `regex_fullmatch`.",
+    "tests": [
+      "assert regex_fullmatch('a|b', 'a') is True\nassert regex_fullmatch('a|b', 'b') is True\nassert regex_fullmatch('a|b', 'ab') is False\nassert regex_fullmatch('(ab|cd)+e?', 'abcdabe') is True\nassert regex_fullmatch('(ab|cd)+e?', 'abcdab') is True\nassert regex_fullmatch('(ab|cd)+e?', '') is False\nassert regex_fullmatch('[a-z0-9_]+\\.py', 'my_file1.py') is True\nassert regex_fullmatch('[a-z0-9_]+\\.py', 'my_file1Xpy') is False\nassert regex_fullmatch('[^0-9]+', 'abc!@#') is True\nassert regex_fullmatch('[^0-9]+', 'abc1') is False",
+      "import time\nt0 = time.perf_counter()\nassert regex_fullmatch('(a+)+b', 'a' * 30 + 'c') is False\nassert regex_fullmatch('(a*)*b', 'a' * 25 + 'b') is True\nassert time.perf_counter() - t0 < 0.5, 'catastrophic backtracking detected'"
+    ]
+  },
+  {
+    "id": "H05_cron_5field_calendar",
+    "title": "Full 5-field Vixie cron next-fire calendar scheduler",
+    "category": "edge_cases",
+    "entrypoint": "next_cron_datetime",
+    "prompt": "Implement `next_cron_datetime(expr: str, dt: tuple[int, int, int, int, int]) -> tuple[int, int, int, int, int]` for standard 5-field cron `\"<minute> <hour> <dom> <month> <dow>\"` where `dt = (year, month, day, hour, minute)`.\nRules:\n- Ranges: minute `0-59`, hour `0-23`, dom `1-31`, month `1-12`, dow `0-7` (both `0` and `7` mean Sunday; `1`=Mon .. `6`=Sat).\n- Each field supports `*`, single int, comma lists, ranges `a-b`, and steps `*/s` or `a-b/s`.\n- Standard Vixie cron day semantics: if BOTH `dom` and `dow` are restricted (neither is `*`), a day matches if EITHER `dom` OR `dow` matches; if one or both is `*`, BOTH must match.\n- Return the earliest valid Gregorian `(year, month, day, hour, minute)` strictly AFTER `dt`, handling leap years properly (e.g., 2024 is leap, 2025 is not, 2100 is not).\nReturn only a ```python``` code block defining `next_cron_datetime`.",
+    "tests": [
+      "assert next_cron_datetime('0 0 29 2 *', (2024, 2, 29, 0, 0)) == (2028, 2, 29, 0, 0)",
+      "assert next_cron_datetime('0 0 29 2 *', (2096, 3, 1, 0, 0)) == (2104, 2, 29, 0, 0)",
+      "assert next_cron_datetime('30 9 15 * 1', (2026, 6, 1, 9, 30)) == (2026, 6, 8, 9, 30)",
+      "assert next_cron_datetime('30 9 10 * 1', (2026, 6, 8, 10, 0)) == (2026, 6, 10, 9, 30)",
+      "assert next_cron_datetime('0 12 * * 7', (2026, 6, 7, 12, 0)) == (2026, 6, 14, 12, 0)"
+    ]
+  },
+  {
+    "id": "H06_bencode_codec",
+    "title": "Strict BitTorrent Bencode encoder & canonical validator",
+    "category": "parsing",
+    "entrypoint": "bdecode",
+    "prompt": "Implement strict BitTorrent Bencode `bencode(obj) -> bytes` and `bdecode(data: bytes)` supporting `int` (not `bool`), `bytes`, `list`, and `dict` (keys must be `bytes`).\nStrict rules:\n- `bencode` must sort dict keys lexicographically by raw bytes and raise `TypeError` for unsupported types (including `bool` and `str`).\n- `bdecode` must raise `ValueError` on: leading zeros in integers (`b'i03e'`, `b'i-0e'`), leading zeros in byte-string lengths (`b'01:a'`), negative lengths, unsorted or duplicate dict keys, non-bytes dict keys, truncated input, or trailing garbage bytes after the top-level value.\nReturn only a ```python``` code block defining `bencode` and `bdecode`.",
+    "tests": [
+      "sample = {b'z': [1, -42, 0, b'', b'hello'], b'a': {b'k': b'v'}}\nenc = bencode(sample)\nassert enc == b'd1:ad1:k1:ve1:zli1ei-42ei0e0:5:helloee'\nassert bdecode(enc) == sample",
+      "for bad in [b'', b'i03e', b'i-0e', b'ie', b'01:a', b'-1:a', b'3:ab', b'i1eextra', b'd1:bi1e1:ai2ee', b'd1:ai1e1:ai2ee', b'di1ei2ee']:\n    try:\n        bdecode(bad)\n        assert False, f'should fail: {bad!r}'\n    except ValueError:\n        pass",
+      "for bad_obj in [True, 'str', {1: b'a'}]:\n    try:\n        bencode(bad_obj)\n        assert False, f'should fail: {bad_obj!r}'\n    except TypeError:\n        pass"
+    ]
+  },
+  {
+    "id": "H07_tarjan_scc_longest",
+    "title": "Iterative Tarjan/Kosaraju SCC condensation + DAG longest weighted path",
+    "category": "algorithm",
+    "entrypoint": "scc_dag_longest_path",
+    "prompt": "Implement `scc_dag_longest_path(n: int, edges: list[tuple[int, int]], weights: list[int]) -> int` for a directed graph with vertices `0..n-1` and non-negative integer vertex weights `weights[0..n-1]`. Collapse strongly connected components (SCCs) into a condensation DAG where each SCC's weight is the sum of its vertices' weights. Return the maximum total weight of any directed path in the condensation DAG (or `0` if `n == 0`). Ignore duplicate edges and self-loops. Must be iterative (not recursive) so a 5,000-node chain does not hit Python's recursion limit.\nReturn only a ```python``` code block defining `scc_dag_longest_path`.",
+    "tests": [
+      "assert scc_dag_longest_path(0, [], []) == 0\nassert scc_dag_longest_path(3, [(0, 1), (1, 2), (2, 0)], [3, 4, 5]) == 12\nassert scc_dag_longest_path(5, [(0, 1), (1, 0), (1, 2), (2, 3), (3, 2), (0, 4)], [2, 3, 4, 5, 10]) == 15\nassert scc_dag_longest_path(4, [(0, 1), (0, 2), (1, 3), (2, 3)], [1, 10, 2, 5]) == 16",
+      "n = 5000\nedges = [(i, i + 1) for i in range(n - 1)] + [(n - 1, n - 2)]\nweights = [1] * n\nassert scc_dag_longest_path(n, edges, weights) == 5000"
+    ]
+  },
+  {
+    "id": "H08_mvcc_snapshot_store",
+    "title": "Snapshot-Isolation MVCC key-value store with first-committer-wins",
+    "category": "state_machine",
+    "entrypoint": "MVCCStore",
+    "prompt": "Implement an in-memory Snapshot-Isolation MVCC key-value store `MVCCStore()` with methods:\n- `begin() -> int`: starts a new transaction with a snapshot of all commits finalized before `begin()` and returns its transaction ID.\n- `get(tx: int, key: str) -> object | None`: returns the transaction's own uncommitted write/delete for `key` if any, else the latest version committed at or before `tx`'s snapshot timestamp (or `None` if absent/deleted).\n- `put(tx: int, key: str, value: object) -> None`: buffers a write in `tx`.\n- `delete(tx: int, key: str) -> None`: buffers a deletion in `tx`.\n- `commit(tx: int) -> bool`: First-Committer-Wins check — if ANY key written or deleted by `tx` was committed by another transaction strictly AFTER `tx`'s snapshot timestamp, abort `tx` and return `False`. Otherwise atomically commit all buffered writes/deletes at a new commit timestamp and return `True`. Read-only transactions always commit `True`.\n- `abort(tx: int) -> None`: discards `tx`'s buffered writes.\nReturn only a ```python``` code block defining `MVCCStore`.",
+    "tests": [
+      "db = MVCCStore()\nt0 = db.begin(); db.put(t0, 'x', 1); db.put(t0, 'y', 10); assert db.commit(t0) is True\nt1 = db.begin(); t2 = db.begin()\nassert db.get(t1, 'x') == 1\ndb.put(t1, 'x', 2)\nassert db.get(t1, 'x') == 2\nassert db.get(t2, 'x') == 1\nassert db.commit(t1) is True\nassert db.get(t2, 'x') == 1\ndb.put(t2, 'x', 3)\nassert db.commit(t2) is False\nt3 = db.begin()\nassert db.get(t3, 'x') == 2",
+      "db = MVCCStore()\nt0 = db.begin(); db.put(t0, 'a', 1); db.put(t0, 'b', 2); assert db.commit(t0) is True\nt1 = db.begin(); t2 = db.begin()\ndb.delete(t1, 'a'); assert db.commit(t1) is True\ndb.put(t2, 'b', 20); assert db.commit(t2) is True\nt3 = db.begin()\nassert db.get(t3, 'a') is None and db.get(t3, 'b') == 20"
+    ]
+  },
+  {
+    "id": "H09_http_chunked_decoder",
+    "title": "RFC-9112 HTTP/1.1 chunked transfer-encoding decoder with trailers",
+    "category": "parsing",
+    "entrypoint": "decode_chunked",
+    "prompt": "Implement `decode_chunked(data: bytes) -> tuple[bytes, dict[str, str]]` decoding an HTTP/1.1 chunked transfer-encoded payload per RFC 9112 §7.1:\n- Chunk sizes are hex digits (upper/lower case), optionally followed by chunk extensions `;...` (ignored) and `\\r\\n`.\n- Each non-zero chunk has exact `size` bytes followed by `\\r\\n`.\n- Terminated by a `0`-size chunk (also allowing extensions, e.g. `0;last=1\\r\\n`), followed by zero or more trailer header lines `Name: Value\\r\\n` (keys lowercased, values stripped of leading/trailing ASCII whitespace), followed by a final empty `\\r\\n`.\n- Raise `ValueError` on malformed hex, negative size, missing `\\r\\n`, truncated data, malformed trailer line (missing `:`), or trailing bytes after the final `\\r\\n`.\nReturn only a ```python``` code block defining `decode_chunked`.",
+    "tests": [
+      "raw = b'4\\r\\nWiki\\r\\n5;ext=1\\r\\npedia\\r\\nE\\r\\n in\\r\\n\\r\\nchunks.\\r\\n0\\r\\nX-Checksum: abc123 \\r\\nExpires: Wed\\r\\n\\r\\n'\nbody, trailers = decode_chunked(raw)\nassert body == b'Wikipedia in\\r\\n\\r\\nchunks.'\nassert trailers == {'x-checksum': 'abc123', 'expires': 'Wed'}",
+      "body, trailers = decode_chunked(b'0;done=1\\r\\n\\r\\n')\nassert body == b'' and trailers == {}",
+      "for bad in [b'', b'4\\r\\nWik\\r\\n0\\r\\n\\r\\n', b'4\\r\\nWikiXX0\\r\\n\\r\\n', b'ZZ\\r\\n0\\r\\n\\r\\n', b'0\\r\\n\\r\\nextra', b'0\\r\\nBadTrailer\\r\\n\\r\\n']:\n    try:\n        decode_chunked(bad)\n        assert False, f'expected ValueError for {bad!r}'\n    except ValueError:\n        pass"
+    ]
+  },
+  {
+    "id": "H10_threadsafe_lfu_cache",
+    "title": "Thread-safe O(1) LFU cache with LRU tie-breaking",
+    "category": "concurrency",
+    "entrypoint": "ThreadSafeLFUCache",
+    "prompt": "Implement a thread-safe O(1) `ThreadSafeLFUCache(capacity: int)` with `get(key: str) -> object | None` and `put(key: str, value: object) -> None`.\nRules:\n- `get(key)` returns `None` if absent; otherwise increments `key`'s frequency by 1, marks it most-recently-used within its new frequency bucket, and returns its value.\n- `put(key, value)` does nothing if `capacity <= 0`. If `key` exists, updates its value, increments its frequency, and refreshes recency. If inserting a new key when at `capacity`, evicts the least-frequently-used key (breaking ties by least-recently-used), then inserts `key` with frequency 1.\n- Must be O(1) per operation (pass 20,000 ops in < 1s) and safe under concurrent multi-threaded access.\nReturn only a ```python``` code block defining `ThreadSafeLFUCache`.",
+    "tests": [
+      "c = ThreadSafeLFUCache(2)\nc.put('a', 1); c.put('b', 2)\nassert c.get('a') == 1\nc.put('c', 3)\nassert c.get('b') is None and c.get('a') == 1 and c.get('c') == 3\nc.put('d', 4)\nassert c.get('c') is None and c.get('a') == 1 and c.get('d') == 4\nc0 = ThreadSafeLFUCache(0); c0.put('x', 1); assert c0.get('x') is None",
+      "import time, threading\nc = ThreadSafeLFUCache(500)\nt0 = time.perf_counter()\nfor i in range(20000):\n    c.put(f'k{i % 700}', i)\n    if i % 3 == 0:\n        c.get(f'k{i % 300}')\nassert time.perf_counter() - t0 < 1.0, 'not O(1)'\nerrors = []\ndef worker(tid):\n    try:\n        for i in range(500):\n            c.put(f't{tid}_{i % 50}', i)\n            c.get(f't{tid}_{(i + 7) % 50}')\n    except Exception as e:\n        errors.append(e)\nts = [threading.Thread(target=worker, args=(i,)) for i in range(8)]\nfor t in ts: t.start()\nfor t in ts: t.join()\nassert not errors, f'concurrency errors: {errors}'"
+    ]
+  }
+]
