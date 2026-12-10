@@ -91,8 +91,14 @@ ARMS: dict[str, dict[str, Any]] = {
 # Override via --price-in / --price-out for exact billing reconciliation.
 DEFAULT_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "claude-sonnet-4-5": (3.00, 15.00),
+    "claude-sonnet": (3.00, 15.00),
+    "sonnet": (3.00, 15.00),
     "claude-opus-4-5": (5.00, 25.00),
+    "claude-opus": (5.00, 25.00),
+    "opus": (5.00, 25.00),
     "claude-haiku-4-5": (1.00, 5.00),
+    "claude-haiku": (1.00, 5.00),
+    "haiku": (1.00, 5.00),
     "gemini-2.5-pro": (1.25, 10.00),
     "gemini-2.5-flash": (0.30, 2.50),
     "gpt-4o": (2.50, 10.00),
@@ -255,6 +261,76 @@ def call_openai(
     )
 
 
+def call_claude_cli(
+    model: str,
+    system: str,
+    user: str,
+    max_tokens: int,
+    timeout_s: int = 180,
+) -> LLMCallResult:
+    cmd = [
+        "claude",
+        "-p",
+        "--model",
+        model,
+        "--output-format",
+        "json",
+        "--no-session-persistence",
+        "--tools",
+        "",
+        "--safe-mode",
+        "--system-prompt",
+        system,
+    ]
+    env = os.environ.copy()
+    env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = str(max_tokens)
+    t0 = time.perf_counter()
+    proc = subprocess.run(
+        cmd,
+        input=user,
+        capture_output=True,
+        text=True,
+        timeout=timeout_s,
+        env=env,
+    )
+    dt = time.perf_counter() - t0
+    raw = (proc.stdout or "").strip()
+    if not raw:
+        err = (proc.stderr or "").strip()
+        raise RuntimeError(f"claude-cli exited {proc.returncode}: {err[:500]}")
+    try:
+        resp = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(
+            f"claude-cli returned non-JSON (rc={proc.returncode}): {raw[:500]}"
+        ) from exc
+
+    usage = resp.get("usage", {}) or {}
+    in_tok = (
+        int(usage.get("input_tokens", 0))
+        + int(usage.get("cache_creation_input_tokens", 0))
+        + int(usage.get("cache_read_input_tokens", 0))
+    )
+    out_tok = int(usage.get("output_tokens", 0))
+    api_ms = resp.get("duration_api_ms")
+    latency_s = (
+        float(api_ms) / 1000.0
+        if isinstance(api_ms, (int, float)) and api_ms > 0
+        else dt
+    )
+    text = str(resp.get("result", "") or "")
+    if proc.returncode != 0 and not resp.get("api_error"):
+        raise RuntimeError(
+            f"claude-cli exited {proc.returncode}: {text or proc.stderr[:500]}"
+        )
+    return LLMCallResult(
+        text=text,
+        input_tokens=in_tok,
+        output_tokens=out_tok,
+        latency_s=latency_s,
+    )
+
+
 def dispatch_llm(
     provider: str,
     model: str,
@@ -277,6 +353,8 @@ def dispatch_llm(
         return call_openai(
             model, system, user, max_tokens, temperature, api_key, base_url
         )
+    if provider == "claude-cli":
+        return call_claude_cli(model, system, user, max_tokens)
     raise ValueError(f"Unsupported provider: {provider}")
 
 
@@ -325,6 +403,8 @@ def verify_solution(code: str, tests: list[str], timeout_s: int = 5) -> tuple[bo
 
 
 def resolve_api_key(provider: str) -> str:
+    if provider == "claude-cli":
+        return ""
     env_map = {
         "anthropic": "ANTHROPIC_API_KEY",
         "gemini": "GEMINI_API_KEY",
@@ -449,8 +529,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--provider",
         required=True,
-        choices=["anthropic", "gemini", "openai"],
-        help="LLM API provider.",
+        choices=["anthropic", "gemini", "openai", "claude-cli"],
+        help="LLM API provider (use claude-cli for local logged-in Claude CLI).",
     )
     parser.add_argument(
         "--model",
