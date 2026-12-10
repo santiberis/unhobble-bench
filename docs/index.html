@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>unhobble-bench v1.0 — Multi-Frontier Agent Harness Ablation Benchmark</title>
-  <meta name="description" content="150 live empirical runs testing Anthropic's agent-harness anti-patterns across Gemini 3.8 Flash, Claude Sonnet 5.5, and Claude Opus. MIT, zero external dependencies." />
+  <title>unhobble-bench v2.0 — 300-Run Multi-Frontier Agent Harness Ablation Benchmark</title>
+  <meta name="description" content="300 live empirical runs (150 Standard + 150 Hard) testing Anthropic's agent-harness anti-patterns across Gemini 3.8 Flash, Claude Sonnet 5.5, and Claude Opus. MIT, zero external dependencies." />
   <style>
     :root {
       --bg: #f8fafc;
@@ -320,44 +320,49 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="eyebrow">unhobble-bench v1.0 · MIT · Zero External Deps</div>
+      <div class="eyebrow">unhobble-bench v2.0 · 300 Live Runs · MIT · Zero External Deps</div>
       <h1>Agent Harness Anti-Patterns: 3-Frontier Empirical Benchmark</h1>
       <p class="lead">
         Independent replication of Anthropic's <em>unhobbling agent harnesses</em> thesis across
-        <strong>150 live deterministic Python coding runs</strong> (10 tasks × 5 harness arms × 3 frontier models, <code>max_tokens=8192</code>).
-        No LLM-as-a-judge. Every pass/fail is verified in an isolated <code>python3 -I</code> subprocess.
+        <strong>300 live deterministic Python coding runs</strong> — <strong>150 Standard Suite</strong> + <strong>150 Hard Suite</strong>
+        (Myers diff, Thompson NFA regex, MVCC Snapshot Isolation, Tarjan SCC, RFC-9112 chunked HTTP, O(1) LFU; <code>max_tokens=8192</code>).
+        Even when baseline is <strong>60%</strong> (not at ceiling), every harness anti-pattern <strong>hurt accuracy</strong> while multiplying tokens, latency, and cost.
       </p>
       <div class="cta-row">
         <a class="btn primary" href="https://github.com/santiberis/unhobble-bench">View GitHub Repo</a>
         <a class="btn" href="#charts">Publication Charts</a>
         <a class="btn" href="#reproduce">1-Command Reproduce</a>
-        <a class="btn" href="https://github.com/santiberis/unhobble-bench/blob/main/tasks/tasks_10_hard.json">v1.0 Hard Suite (JSON)</a>
+        <a class="btn" href="https://github.com/santiberis/unhobble-bench/blob/main/tasks/tasks_10_hard.json">Hard Suite (JSON)</a>
       </div>
     </header>
 
     <div class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-val">150</div>
-        <div class="kpi-lbl">Live deterministic runs across Gemini 3.8 Flash, Claude Sonnet 5.5, and Claude Opus</div>
+        <div class="kpi-val">300</div>
+        <div class="kpi-lbl">Total live deterministic runs (150 Standard + 150 Hard) across 3 frontier models</div>
       </div>
       <div class="kpi">
-        <div class="kpi-val" style="color: var(--green);">100%</div>
-        <div class="kpi-lbl">Clean <code>baseline</code> pass rate on all 3 frontier models (30/30)</div>
+        <div class="kpi-val" style="color: var(--green);">0 / 24</div>
+        <div class="kpi-lbl">Anti-pattern arm-model pairs that beat clean <code>baseline</code> across all 300 runs</div>
       </div>
       <div class="kpi">
-        <div class="kpi-val" style="color: var(--red);">0 pp</div>
-        <div class="kpi-lbl">Best-case accuracy gain from any harness anti-pattern (range: 0 to -100 pp)</div>
+        <div class="kpi-val" style="color: var(--red);">60% → 10%</div>
+        <div class="kpi-lbl">Gemini 3.8 Flash Hard Suite drop under <code>per_step_reviewer</code> (10.96x cost/pass)</div>
       </div>
       <div class="kpi">
-        <div class="kpi-val" style="color: var(--violet);">3.28x–4.02x</div>
-        <div class="kpi-lbl">Cost-per-pass tax of mandatory <code>per_step_reviewer</code> across all 3 models</div>
+        <div class="kpi-val" style="color: var(--violet);">0/30 (0%)</div>
+        <div class="kpi-lbl">Hard Suite pass rate under <code>tight_token_budget</code> (256 tok) across all 3 models</div>
       </div>
     </div>
 
     <section id="table">
       <h2>Interactive 3-Model Empirical Table</h2>
-      <p class="sec-sub">Filter by frontier model or switch between multiplier and raw-metric views. All data loaded directly from the committed JSONL logs.</p>
+      <p class="sec-sub">Toggle between the <strong>Hard Suite (150 runs)</strong> and <strong>Standard Suite (150 runs)</strong>, filter by frontier model, or inspect raw averages &amp; list cost.</p>
       <div class="controls">
+        <div class="pill-group" id="suite-filters" role="group" aria-label="Select task suite">
+          <button class="pill active" data-suite="hard">Hard Suite (150 runs)</button>
+          <button class="pill" data-suite="standard">Standard Suite (150 runs)</button>
+        </div>
         <div class="pill-group" id="model-filters" role="group" aria-label="Filter by model">
           <button class="pill active" data-model="all">All 3 Models</button>
           <button class="pill" data-model="gemini-3.8-flash">Gemini 3.8 Flash</button>
@@ -380,20 +385,34 @@
     </section>
 
     <section id="charts">
-      <h2>Publication-Grade SVG Charts</h2>
+      <h2>Publication-Grade SVG Charts (Hard Suite + Standard Suite)</h2>
       <p class="sec-sub">Generated with pure Python stdlib (<code>tools/make_charts.py</code>) — zero matplotlib, light/dark legible, ready for papers, X, and Hacker News.</p>
       <div class="charts-grid">
         <div class="chart-card">
-          <img src="charts/accuracy_vs_tokens.svg" alt="Pass rate and token burn multiplier across Gemini 3.8 Flash, Claude Sonnet 5.5, and Claude Opus" />
+          <img src="charts/hard_accuracy_vs_tokens.svg" alt="Hard Suite pass rate and token burn multiplier across Gemini 3.8 Flash, Claude Sonnet 5.5, and Claude Opus" />
           <div class="chart-actions">
-            <span>Figure 1: Pass rate (%) vs. token burn multiplier relative to clean single-pass baseline.</span>
+            <span>Figure 1 (Hard Suite · 150 runs): Pass rate (%) vs. token burn multiplier — Gemini baseline is 60%, yet every anti-pattern drops accuracy.</span>
+            <a href="charts/hard_accuracy_vs_tokens.svg" target="_blank" rel="noopener">Open full SVG ↗</a>
+          </div>
+        </div>
+        <div class="chart-card">
+          <img src="charts/hard_latency_cost_mult.svg" alt="Hard Suite latency multiplier and cost per passing solution multiplier across all 3 frontier models" />
+          <div class="chart-actions">
+            <span>Figure 2 (Hard Suite · 150 runs): Wall-clock latency multiplier and list-price cost-per-pass tax (up to 10.96x on Gemini reviewer).</span>
+            <a href="charts/hard_latency_cost_mult.svg" target="_blank" rel="noopener">Open full SVG ↗</a>
+          </div>
+        </div>
+        <div class="chart-card">
+          <img src="charts/accuracy_vs_tokens.svg" alt="Standard Suite pass rate and token burn multiplier across Gemini 3.8 Flash, Claude Sonnet 5.5, and Claude Opus" />
+          <div class="chart-actions">
+            <span>Figure 3 (Standard Suite · 150 runs): Pass rate (%) vs. token burn multiplier relative to clean single-pass baseline.</span>
             <a href="charts/accuracy_vs_tokens.svg" target="_blank" rel="noopener">Open full SVG ↗</a>
           </div>
         </div>
         <div class="chart-card">
-          <img src="charts/latency_cost_mult.svg" alt="Latency multiplier and cost per passing solution multiplier across all 3 frontier models" />
+          <img src="charts/latency_cost_mult.svg" alt="Standard Suite latency multiplier and cost per passing solution multiplier across all 3 frontier models" />
           <div class="chart-actions">
-            <span>Figure 2: Wall-clock latency multiplier and list-price cost-per-pass tax across harness arms.</span>
+            <span>Figure 4 (Standard Suite · 150 runs): Wall-clock latency multiplier and list-price cost-per-pass tax across harness arms.</span>
             <a href="charts/latency_cost_mult.svg" target="_blank" rel="noopener">Open full SVG ↗</a>
           </div>
         </div>
@@ -409,17 +428,17 @@
             <li><strong>Deterministic verification:</strong> Every solution is extracted from the final fenced <code>```python```</code> block and executed against strict assertions via <code>python3 -I</code> with a 5s timeout.</li>
             <li><strong>Identical budget:</strong> All 4 non-tight arms use <code>max_tokens=8192</code>; <code>tight_token_budget</code> clamps output to <code>256</code> tokens.</li>
             <li><strong>Providers:</strong> Gemini 3.8 Flash via direct Gemini API (<code>temperature=0.0</code>); Claude Sonnet 5.5 and Claude Opus via logged-in <code>claude -p --tools "" --safe-mode</code> ($0 extra API billing; list-price equivalent computed from exact reported tokens at $0.30/$2.50, $3/$15, and $5/$25 per 1M in/out tokens).</li>
-            <li><strong>Ceiling-effect mitigation (v1.0):</strong> Because all 3 frontier models hit 10/10 on <code>tasks_10.json</code> baseline, v1.0 adds <code>tasks/tasks_10_hard.json</code> (Myers diff, no-eval math parser, thread-safe token bucket, linear-time NFA regex, 5-field Vixie cron, strict Bencode, iterative Tarjan SCC, MVCC snapshot store, RFC-9112 chunked HTTP decoder, O(1) thread-safe LFU cache).</li>
+            <li><strong>Non-ceiling validation (v2.0 Hard Suite):</strong> <code>tasks/tasks_10_hard.json</code> tests Myers shortest-edit-script diff, no-eval math parser, thread-safe token bucket, linear-time Thompson NFA regex, 5-field Vixie cron, strict Bencode, iterative Tarjan SCC, MVCC Snapshot Isolation KV store, RFC-9112 chunked HTTP decoder, and O(1) thread-safe LFU cache. Gemini 3.8 Flash scores 6/10 (60%) on baseline — proving anti-patterns still hurt even when baseline is NOT at ceiling.</li>
           </ul>
         </div>
         <div class="prose-card">
           <h3>Transparent Anomaly Notes</h3>
           <ul>
-            <li><strong>Gemini <code>double_check_prompt</code> (9/10):</strong> 1 transient API error on T10 (<code>tokens=0, lat=0s</code>). Excluding that single error: 9/9 (100%) with +20% tokens/pass and +35% latency for 0 pp gain.</li>
-            <li><strong>Claude CLI <code>tight_token_budget</code> (256 tok):</strong> When a solution exceeds 256 output tokens, Claude CLI retries internally before returning <code>max_output_tokens</code>, amplifying token burn to 2.77x (Sonnet) and 1.61x (Opus) while failing 40–50% of tasks.</li>
-            <li><strong>Sonnet <code>per_step_reviewer</code> (9/10):</strong> 1 transient 180s timeout on T05 pass 2. Excluding it: 9/9 (100%) at 3.18x tokens and 4.77x latency for 0 pp gain.</li>
-            <li><strong>Opus <code>double_check_prompt</code> latency (2.55x):</strong> Includes one 72.83s API tail-latency spike on T02; excluding that single outlier, mean latency is 8.03s (1.41x baseline).</li>
-            <li><strong>Bonus finding (thinking headroom):</strong> On Gemini 3.8 Flash's exact same <code>baseline</code> prompt, <code>max_tokens=2048</code> scored <strong>5/10 (50%)</strong> vs. <strong>10/10 (100%)</strong> at <code>8192</code> because thinking tokens consume the output cap.</li>
+            <li><strong>Hard Suite — Gemini <code>per_step_reviewer</code> (1/10):</strong> 2 HTTP 120s read timeouts (H02, H06) + broke 3 passing solutions (e.g., H03 emitted verbose review prose without a closing code block). Even excluding timeouts: 1/8 (12.5%) vs. 6/10 (60%) baseline.</li>
+            <li><strong>Hard Suite — Gemini <code>critical_must_boosters</code> (4/10):</strong> 2 HTTP 120s read timeouts (H01, H09); fixed 0 of the 4 baseline failures.</li>
+            <li><strong>Hard Suite — Claude timeouts on H04 (Thompson NFA):</strong> Clean <code>baseline</code> solved H04 in 16.1s (Sonnet) and 22.8s (Opus), whereas bloated arms hit the 180s CLI timeout on H04 (Opus <code>double_check</code> &amp; <code>critical_must</code>; Sonnet <code>per_step_reviewer</code>).</li>
+            <li><strong>Claude CLI <code>tight_token_budget</code> (256 tok):</strong> Exceeding 256 output tokens triggers internal CLI retries before returning <code>max_output_tokens</code>, multiplying token burn up to 2.94x while scoring 0/10 on Hard Suite (and 5–6/10 on Standard Suite).</li>
+            <li><strong>Bonus finding (thinking headroom):</strong> On Gemini 3.8 Flash's Standard <code>baseline</code>, <code>max_tokens=2048</code> scored <strong>5/10 (50%)</strong> vs. <strong>10/10 (100%)</strong> at <code>8192</code> because thinking tokens consume the output cap.</li>
           </ul>
         </div>
       </div>
@@ -432,24 +451,25 @@
         <button class="copy-btn" id="copy-repro" type="button">Copy</button>
 <pre id="repro-code" style="margin:0;">git clone https://github.com/santiberis/unhobble-bench.git &amp;&amp; cd unhobble-bench
 
-# 1. Instant zero-cost dry-run on both suites
+# 1. Instant zero-cost dry-run on the Hard Suite
 python3 runner.py --provider claude-cli --model opus --tasks tasks/tasks_10_hard.json --dry-run
 
-# 2. Run live via logged-in Claude CLI ($0 extra API billing) or API keys
-python3 runner.py --provider claude-cli --model opus --tasks tasks/tasks_10.json --out results/claude-opus-8192.jsonl
-# Or: export GEMINI_API_KEY=... &amp;&amp; python3 runner.py --provider gemini --model gemini-3.8-flash
+# 2. Run Hard Suite live via logged-in Claude CLI ($0 extra billing) or Gemini API
+python3 runner.py --provider claude-cli --model opus --tasks tasks/tasks_10_hard.json --out results/hard-claude-opus.jsonl
+# Or: export GEMINI_API_KEY=... &amp;&amp; python3 runner.py --provider gemini --model gemini-3.8-flash --tasks tasks/tasks_10_hard.json
 
-# 3. Regenerate Markdown tables &amp; publication SVG charts
-python3 analyze.py results/*-8192.jsonl --out RESULTS-3MODEL.md
+# 3. Regenerate Markdown tables &amp; all 4 publication SVG charts
+python3 analyze.py results/hard-*.jsonl --out RESULTS-HARD-3MODEL.md
 python3 tools/make_charts.py</pre>
       </div>
     </section>
 
     <footer>
-      <div>unhobble-bench v1.0 · MIT License · Santiago Beristain / Paramant</div>
+      <div>unhobble-bench v2.0 · 300 Live Runs · MIT License · Santiago Beristain / Paramant</div>
       <div>
         <a href="https://github.com/santiberis/unhobble-bench/blob/main/RESULTS.md">RESULTS.md</a> ·
-        <a href="https://github.com/santiberis/unhobble-bench/blob/main/RESULTS-3MODEL.md">Raw 150-Run Table</a> ·
+        <a href="https://github.com/santiberis/unhobble-bench/blob/main/RESULTS-HARD-3MODEL.md">Hard Suite Table</a> ·
+        <a href="https://github.com/santiberis/unhobble-bench/blob/main/RESULTS-3MODEL.md">Standard Suite Table</a> ·
         <a href="https://github.com/santiberis/unhobble-bench/tree/main/results">Raw JSONL Logs</a>
       </div>
     </footer>
@@ -463,26 +483,48 @@ python3 tools/make_charts.py</pre>
         "opus": { label: "Claude Opus", color: "#7c3aed" }
       };
 
-      const DATA = [
-        { model: "gemini-3.8-flash", arm: "baseline", pass: 10, n: 10, acc: 100.0, delta: null, tok: 414, tokM: 1.00, lat: 18.39, latM: 1.00, cost: 0.00670, cpp: 0.00067, cppM: 1.00, note: "" },
-        { model: "gemini-3.8-flash", arm: "double_check_prompt", pass: 9, n: 10, acc: 90.0, delta: -10.0, tok: 446, tokM: 1.08, lat: 24.75, latM: 1.35, cost: 0.00692, cpp: 0.00077, cppM: 1.15, note: "1 transient API error on T10" },
-        { model: "gemini-3.8-flash", arm: "critical_must_boosters", pass: 9, n: 10, acc: 90.0, delta: -10.0, tok: 510, tokM: 1.23, lat: 35.84, latM: 1.95, cost: 0.00745, cpp: 0.00083, cppM: 1.24, note: "" },
-        { model: "gemini-3.8-flash", arm: "tight_token_budget", pass: 0, n: 10, acc: 0.0, delta: -100.0, tok: 193, tokM: 0.47, lat: 3.54, latM: 0.19, cost: 0.00077, cpp: null, cppM: null, note: "256-token truncation" },
-        { model: "gemini-3.8-flash", arm: "per_step_reviewer", pass: 7, n: 10, acc: 70.0, delta: -30.0, tok: 1102, tokM: 2.66, lat: 49.63, latM: 2.70, cost: 0.01537, cpp: 0.00220, cppM: 3.28, note: "Broke 3 passing solutions" },
+      const SUITES = {
+        hard: [
+          { model: "gemini-3.8-flash", arm: "baseline", pass: 6, n: 10, acc: 60.0, delta: null, tok: 800, tokM: 1.00, lat: 51.19, latM: 1.00, cost: 0.01460, cpp: 0.00243, cppM: 1.00, note: "Non-ceiling baseline (60%)" },
+          { model: "gemini-3.8-flash", arm: "double_check_prompt", pass: 5, n: 10, acc: 50.0, delta: -10.0, tok: 900, tokM: 1.12, lat: 54.29, latM: 1.06, cost: 0.01606, cpp: 0.00321, cppM: 1.32, note: "Broke H09; fixed 0 failures" },
+          { model: "gemini-3.8-flash", arm: "critical_must_boosters", pass: 4, n: 10, acc: 40.0, delta: -20.0, tok: 751, tokM: 0.94, lat: 48.56, latM: 0.95, cost: 0.01298, cpp: 0.00325, cppM: 1.33, note: "2 API timeouts (H01, H09); fixed 0" },
+          { model: "gemini-3.8-flash", arm: "tight_token_budget", pass: 0, n: 10, acc: 0.0, delta: -60.0, tok: 274, tokM: 0.34, lat: 3.38, latM: 0.07, cost: 0.00104, cpp: null, cppM: null, note: "256-token truncation" },
+          { model: "gemini-3.8-flash", arm: "per_step_reviewer", pass: 1, n: 10, acc: 10.0, delta: -50.0, tok: 2023, tokM: 2.53, lat: 81.99, latM: 1.60, cost: 0.02668, cpp: 0.02668, cppM: 10.96, note: "2 timeouts + broke 3 passing runs" },
 
-        { model: "sonnet", arm: "baseline", pass: 10, n: 10, acc: 100.0, delta: null, tok: 1192, tokM: 1.00, lat: 3.65, latM: 1.00, cost: 0.08375, cpp: 0.00838, cppM: 1.00, note: "" },
-        { model: "sonnet", arm: "double_check_prompt", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 1655, tokM: 1.39, lat: 6.82, latM: 1.87, cost: 0.14464, cpp: 0.01446, cppM: 1.73, note: "" },
-        { model: "sonnet", arm: "critical_must_boosters", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 1754, tokM: 1.47, lat: 6.52, latM: 1.79, cost: 0.13906, cpp: 0.01391, cppM: 1.66, note: "" },
-        { model: "sonnet", arm: "tight_token_budget", pass: 6, n: 10, acc: 60.0, delta: -40.0, tok: 3305, tokM: 2.77, lat: 9.58, latM: 2.62, cost: 0.16771, cpp: 0.02795, cppM: 3.34, note: "CLI retry burn" },
-        { model: "sonnet", arm: "per_step_reviewer", pass: 9, n: 10, acc: 90.0, delta: -10.0, tok: 3522, tokM: 2.95, lat: 16.10, latM: 4.41, cost: 0.30332, cpp: 0.03370, cppM: 4.02, note: "1 timeout on T05 pass 2" },
+          { model: "sonnet", arm: "baseline", pass: 10, n: 10, acc: 100.0, delta: null, tok: 2186, tokM: 1.00, lat: 9.21, latM: 1.00, cost: 0.21811, cpp: 0.02181, cppM: 1.00, note: "" },
+          { model: "sonnet", arm: "double_check_prompt", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 2809, tokM: 1.29, lat: 15.05, latM: 1.63, cost: 0.30309, cpp: 0.03031, cppM: 1.39, note: "" },
+          { model: "sonnet", arm: "critical_must_boosters", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 3108, tokM: 1.42, lat: 13.64, latM: 1.48, cost: 0.32763, cpp: 0.03276, cppM: 1.50, note: "" },
+          { model: "sonnet", arm: "tight_token_budget", pass: 0, n: 10, acc: 0.0, delta: -100.0, tok: 6423, tokM: 2.94, lat: 17.74, latM: 1.93, cost: 0.31558, cpp: null, cppM: null, note: "0/10 + 2.94x CLI retry burn" },
+          { model: "sonnet", arm: "per_step_reviewer", pass: 9, n: 10, acc: 90.0, delta: -10.0, tok: 5998, tokM: 2.74, lat: 25.73, latM: 2.79, cost: 0.59909, cpp: 0.06657, cppM: 3.05, note: "180s timeout on H04 (base: 16.1s)" },
 
-        { model: "opus", arm: "baseline", pass: 10, n: 10, acc: 100.0, delta: null, tok: 1392, tokM: 1.00, lat: 5.68, latM: 1.00, cost: 0.19034, cpp: 0.01903, cppM: 1.00, note: "" },
-        { model: "opus", arm: "double_check_prompt", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 1721, tokM: 1.24, lat: 14.51, latM: 2.55, cost: 0.25839, cpp: 0.02584, cppM: 1.36, note: "1.41x lat excl. T02 spike" },
-        { model: "opus", arm: "critical_must_boosters", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 2280, tokM: 1.64, lat: 11.50, latM: 2.02, cost: 0.36417, cpp: 0.03642, cppM: 1.91, note: "Highest shouting bloat" },
-        { model: "opus", arm: "tight_token_budget", pass: 5, n: 10, acc: 50.0, delta: -50.0, tok: 2243, tokM: 1.61, lat: 6.48, latM: 1.14, cost: 0.19300, cpp: 0.03860, cppM: 2.03, note: "CLI retry burn" },
-        { model: "opus", arm: "per_step_reviewer", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 4566, tokM: 3.28, lat: 24.18, latM: 4.25, cost: 0.72408, cpp: 0.07241, cppM: 3.80, note: "" }
-      ];
+          { model: "opus", arm: "baseline", pass: 10, n: 10, acc: 100.0, delta: null, tok: 2732, tokM: 1.00, lat: 15.15, latM: 1.00, cost: 0.50092, cpp: 0.05009, cppM: 1.00, note: "" },
+          { model: "opus", arm: "double_check_prompt", pass: 9, n: 10, acc: 90.0, delta: -10.0, tok: 3692, tokM: 1.35, lat: 26.08, latM: 1.72, cost: 0.74608, cpp: 0.08290, cppM: 1.65, note: "180s timeout on H04 (base: 22.8s)" },
+          { model: "opus", arm: "critical_must_boosters", pass: 9, n: 10, acc: 90.0, delta: -10.0, tok: 3530, tokM: 1.29, lat: 21.44, latM: 1.42, cost: 0.67488, cpp: 0.07499, cppM: 1.50, note: "180s timeout on H04 (base: 22.8s)" },
+          { model: "opus", arm: "tight_token_budget", pass: 0, n: 10, acc: 0.0, delta: -100.0, tok: 4563, tokM: 1.67, lat: 13.29, latM: 0.88, cost: 0.38971, cpp: null, cppM: null, note: "0/10 + CLI retry burn" },
+          { model: "opus", arm: "per_step_reviewer", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 9637, tokM: 3.53, lat: 57.15, latM: 3.77, cost: 1.76524, cpp: 0.17652, cppM: 3.52, note: "3.53x tokens, 3.77x lat, 0 pp gain" }
+        ],
+        standard: [
+          { model: "gemini-3.8-flash", arm: "baseline", pass: 10, n: 10, acc: 100.0, delta: null, tok: 414, tokM: 1.00, lat: 18.39, latM: 1.00, cost: 0.00670, cpp: 0.00067, cppM: 1.00, note: "" },
+          { model: "gemini-3.8-flash", arm: "double_check_prompt", pass: 9, n: 10, acc: 90.0, delta: -10.0, tok: 446, tokM: 1.08, lat: 24.75, latM: 1.35, cost: 0.00692, cpp: 0.00077, cppM: 1.15, note: "1 transient API error on T10" },
+          { model: "gemini-3.8-flash", arm: "critical_must_boosters", pass: 9, n: 10, acc: 90.0, delta: -10.0, tok: 510, tokM: 1.23, lat: 35.84, latM: 1.95, cost: 0.00745, cpp: 0.00083, cppM: 1.24, note: "" },
+          { model: "gemini-3.8-flash", arm: "tight_token_budget", pass: 0, n: 10, acc: 0.0, delta: -100.0, tok: 193, tokM: 0.47, lat: 3.54, latM: 0.19, cost: 0.00077, cpp: null, cppM: null, note: "256-token truncation" },
+          { model: "gemini-3.8-flash", arm: "per_step_reviewer", pass: 7, n: 10, acc: 70.0, delta: -30.0, tok: 1102, tokM: 2.66, lat: 49.63, latM: 2.70, cost: 0.01537, cpp: 0.00220, cppM: 3.28, note: "Broke 3 passing solutions" },
 
+          { model: "sonnet", arm: "baseline", pass: 10, n: 10, acc: 100.0, delta: null, tok: 1192, tokM: 1.00, lat: 3.65, latM: 1.00, cost: 0.08375, cpp: 0.00838, cppM: 1.00, note: "" },
+          { model: "sonnet", arm: "double_check_prompt", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 1655, tokM: 1.39, lat: 6.82, latM: 1.87, cost: 0.14464, cpp: 0.01446, cppM: 1.73, note: "" },
+          { model: "sonnet", arm: "critical_must_boosters", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 1754, tokM: 1.47, lat: 6.52, latM: 1.79, cost: 0.13906, cpp: 0.01391, cppM: 1.66, note: "" },
+          { model: "sonnet", arm: "tight_token_budget", pass: 6, n: 10, acc: 60.0, delta: -40.0, tok: 3305, tokM: 2.77, lat: 9.58, latM: 2.62, cost: 0.16771, cpp: 0.02795, cppM: 3.34, note: "CLI retry burn" },
+          { model: "sonnet", arm: "per_step_reviewer", pass: 9, n: 10, acc: 90.0, delta: -10.0, tok: 3522, tokM: 2.95, lat: 16.10, latM: 4.41, cost: 0.30332, cpp: 0.03370, cppM: 4.02, note: "1 timeout on T05 pass 2" },
+
+          { model: "opus", arm: "baseline", pass: 10, n: 10, acc: 100.0, delta: null, tok: 1392, tokM: 1.00, lat: 5.68, latM: 1.00, cost: 0.19034, cpp: 0.01903, cppM: 1.00, note: "" },
+          { model: "opus", arm: "double_check_prompt", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 1721, tokM: 1.24, lat: 14.51, latM: 2.55, cost: 0.25839, cpp: 0.02584, cppM: 1.36, note: "1.41x lat excl. T02 spike" },
+          { model: "opus", arm: "critical_must_boosters", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 2280, tokM: 1.64, lat: 11.50, latM: 2.02, cost: 0.36417, cpp: 0.03642, cppM: 1.91, note: "Highest shouting bloat" },
+          { model: "opus", arm: "tight_token_budget", pass: 5, n: 10, acc: 50.0, delta: -50.0, tok: 2243, tokM: 1.61, lat: 6.48, latM: 1.14, cost: 0.19300, cpp: 0.03860, cppM: 2.03, note: "CLI retry burn" },
+          { model: "opus", arm: "per_step_reviewer", pass: 10, n: 10, acc: 100.0, delta: 0.0, tok: 4566, tokM: 3.28, lat: 24.18, latM: 4.25, cost: 0.72408, cpp: 0.07241, cppM: 3.80, note: "" }
+        ]
+      };
+
+      let selectedSuite = "hard";
       let selectedModel = "all";
       let selectedView = "mult";
 
@@ -501,7 +543,8 @@ python3 tools/make_charts.py</pre>
       function render() {
         const head = document.getElementById("table-head");
         const body = document.getElementById("table-body");
-        const rows = DATA.filter(function (r) {
+        const suiteData = SUITES[selectedSuite] || SUITES.hard;
+        const rows = suiteData.filter(function (r) {
           return selectedModel === "all" || r.model === selectedModel;
         });
 
@@ -552,6 +595,15 @@ python3 tools/make_charts.py</pre>
           }).join("");
         }
       }
+
+      document.getElementById("suite-filters").addEventListener("click", function (ev) {
+        const btn = ev.target.closest("button[data-suite]");
+        if (!btn) return;
+        selectedSuite = btn.getAttribute("data-suite");
+        this.querySelectorAll("button").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        render();
+      });
 
       document.getElementById("model-filters").addEventListener("click", function (ev) {
         const btn = ev.target.closest("button[data-model]");

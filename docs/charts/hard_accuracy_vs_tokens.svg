@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-label="unhobble-bench v2.0 (Hard Suite) — Accuracy vs. Token Overhead">
+<rect x="0.5" y="0.5" width="1119" height="469" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="28" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800" fill="#0f172a">unhobble-bench v2.0 (Hard Suite) — Accuracy vs. Token Overhead</text>
+<text x="28" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#475569">150 live deterministic runs · 10 tasks × 5 harness arms × 3 frontier models · max_tokens = 8192</text>
+<rect x="991.2" y="24" width="11" height="11" rx="2.5" fill="#7c3aed"/>
+<text x="1007.2" y="33.5" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1e293b">Claude Opus</text>
+<rect x="837.6" y="24" width="11" height="11" rx="2.5" fill="#d97706"/>
+<text x="853.6" y="33.5" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1e293b">Claude Sonnet 5.5</text>
+<rect x="690.8" y="24" width="11" height="11" rx="2.5" fill="#2563eb"/>
+<text x="706.8" y="33.5" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1e293b">Gemini 3.8 Flash</text>
+<line x1="28" y1="68" x2="1092" y2="68" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="560.0" y1="84" x2="560.0" y2="424" stroke="#f1f5f9" stroke-width="1.5"/>
+<text x="28.0" y="100.0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Pass Rate (%) by Harness Arm</text>
+<text x="28.0" y="116.0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Higher is better · deterministic Python test assertions</text>
+<line x1="74.0" y1="370.0" x2="534.0" y2="370.0" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="66.0" y="374.0" text-anchor="end" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.5" fill="#475569">0%</text>
+<line x1="74.0" y1="310.0" x2="534.0" y2="310.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="66.0" y="314.0" text-anchor="end" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.5" fill="#475569">25%</text>
+<line x1="74.0" y1="250.0" x2="534.0" y2="250.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="66.0" y="254.0" text-anchor="end" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.5" fill="#475569">50%</text>
+<line x1="74.0" y1="190.0" x2="534.0" y2="190.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="66.0" y="194.0" text-anchor="end" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.5" fill="#475569">75%</text>
+<line x1="74.0" y1="130.0" x2="534.0" y2="130.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="66.0" y="134.0" text-anchor="end" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.5" fill="#475569">100%</text>
+<rect x="86.9" y="226.0" width="19.4" height="144.0" rx="3" fill="#2563eb"/>
+<text x="96.6" y="221.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">60%</text>
+<rect x="110.3" y="130.0" width="19.4" height="240.0" rx="3" fill="#d97706"/>
+<text x="120.0" y="140.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">100%</text>
+<rect x="133.7" y="130.0" width="19.4" height="240.0" rx="3" fill="#7c3aed"/>
+<text x="143.4" y="140.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">100%</text>
+<text x="120.0" y="388.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#0f172a">baseline</text>
+<text x="120.0" y="402.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b">Control</text>
+<rect x="178.9" y="250.0" width="19.4" height="120.0" rx="3" fill="#2563eb"/>
+<text x="188.6" y="245.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">50%</text>
+<rect x="202.3" y="130.0" width="19.4" height="240.0" rx="3" fill="#d97706"/>
+<text x="212.0" y="140.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">100%</text>
+<rect x="225.7" y="154.0" width="19.4" height="216.0" rx="3" fill="#7c3aed"/>
+<text x="235.4" y="149.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">90%</text>
+<text x="212.0" y="388.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#0f172a">double_check</text>
+<text x="212.0" y="402.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b">Verify bloat</text>
+<rect x="270.9" y="274.0" width="19.4" height="96.0" rx="3" fill="#2563eb"/>
+<text x="280.6" y="269.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">40%</text>
+<rect x="294.3" y="130.0" width="19.4" height="240.0" rx="3" fill="#d97706"/>
+<text x="304.0" y="140.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">100%</text>
+<rect x="317.7" y="154.0" width="19.4" height="216.0" rx="3" fill="#7c3aed"/>
+<text x="327.4" y="149.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">90%</text>
+<text x="304.0" y="388.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#0f172a">CRITICAL/MUST</text>
+<text x="304.0" y="402.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b">ALL-CAPS</text>
+<rect x="362.9" y="368.0" width="19.4" height="2" rx="1" fill="#2563eb" opacity="0.45"/>
+<text x="372.6" y="365.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">0%</text>
+<rect x="386.3" y="368.0" width="19.4" height="2" rx="1" fill="#d97706" opacity="0.45"/>
+<text x="396.0" y="365.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">0%</text>
+<rect x="409.7" y="368.0" width="19.4" height="2" rx="1" fill="#7c3aed" opacity="0.45"/>
+<text x="419.4" y="365.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">0%</text>
+<text x="396.0" y="388.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#0f172a">tight_budget</text>
+<text x="396.0" y="402.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b">256 max tok</text>
+<rect x="454.9" y="346.0" width="19.4" height="24.0" rx="3" fill="#2563eb"/>
+<text x="464.6" y="341.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">10%</text>
+<rect x="478.3" y="154.0" width="19.4" height="216.0" rx="3" fill="#d97706"/>
+<text x="488.0" y="149.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">90%</text>
+<rect x="501.7" y="130.0" width="19.4" height="240.0" rx="3" fill="#7c3aed"/>
+<text x="511.4" y="140.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">100%</text>
+<text x="488.0" y="388.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#0f172a">step_reviewer</text>
+<text x="488.0" y="402.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b">2-pass review</text>
+<text x="578.0" y="100.0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Token Burn Multiplier vs Baseline</text>
+<text x="578.0" y="116.0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">Lower is better · total input + output tokens relative to baseline</text>
+<line x1="624.0" y1="370.0" x2="1084.0" y2="370.0" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="616.0" y="374.0" text-anchor="end" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.5" fill="#475569">0.0x</text>
+<line x1="624.0" y1="316.7" x2="1084.0" y2="316.7" stroke="#e2e8f0" stroke-width="1"/>
+<text x="616.0" y="320.7" text-anchor="end" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.5" fill="#475569">1.0x</text>
+<line x1="624.0" y1="263.3" x2="1084.0" y2="263.3" stroke="#e2e8f0" stroke-width="1"/>
+<text x="616.0" y="267.3" text-anchor="end" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.5" fill="#475569">2.0x</text>
+<line x1="624.0" y1="210.0" x2="1084.0" y2="210.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="616.0" y="214.0" text-anchor="end" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.5" fill="#475569">3.0x</text>
+<line x1="624.0" y1="156.7" x2="1084.0" y2="156.7" stroke="#e2e8f0" stroke-width="1"/>
+<text x="616.0" y="160.7" text-anchor="end" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.5" fill="#475569">4.0x</text>
+<line x1="624.0" y1="316.7" x2="1084.0" y2="316.7" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1082.0" y="312.7" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#475569">1.00x baseline</text>
+<rect x="636.9" y="316.7" width="19.4" height="53.3" rx="3" fill="#2563eb"/>
+<text x="646.6" y="311.7" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1.00x</text>
+<rect x="660.3" y="316.7" width="19.4" height="53.3" rx="3" fill="#d97706"/>
+<text x="670.0" y="311.7" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1.00x</text>
+<rect x="683.7" y="316.7" width="19.4" height="53.3" rx="3" fill="#7c3aed"/>
+<text x="693.4" y="311.7" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1.00x</text>
+<text x="670.0" y="388.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#0f172a">baseline</text>
+<text x="670.0" y="402.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b">Control</text>
+<rect x="728.9" y="310.0" width="19.4" height="60.0" rx="3" fill="#2563eb"/>
+<text x="738.6" y="305.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1.12x</text>
+<rect x="752.3" y="301.5" width="19.4" height="68.5" rx="3" fill="#d97706"/>
+<text x="762.0" y="296.5" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1.29x</text>
+<rect x="775.7" y="297.9" width="19.4" height="72.1" rx="3" fill="#7c3aed"/>
+<text x="785.4" y="292.9" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1.35x</text>
+<text x="762.0" y="388.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#0f172a">double_check</text>
+<text x="762.0" y="402.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b">Verify bloat</text>
+<rect x="820.9" y="320.0" width="19.4" height="50.0" rx="3" fill="#2563eb"/>
+<text x="830.6" y="315.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">0.94x</text>
+<rect x="844.3" y="294.1" width="19.4" height="75.9" rx="3" fill="#d97706"/>
+<text x="854.0" y="289.1" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1.42x</text>
+<rect x="867.7" y="301.1" width="19.4" height="68.9" rx="3" fill="#7c3aed"/>
+<text x="877.4" y="296.1" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1.29x</text>
+<text x="854.0" y="388.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#0f172a">CRITICAL/MUST</text>
+<text x="854.0" y="402.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b">ALL-CAPS</text>
+<rect x="912.9" y="351.8" width="19.4" height="18.2" rx="3" fill="#2563eb"/>
+<text x="922.6" y="346.8" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">0.34x</text>
+<rect x="936.3" y="213.3" width="19.4" height="156.7" rx="3" fill="#d97706"/>
+<text x="946.0" y="208.3" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">2.94x</text>
+<rect x="959.7" y="280.9" width="19.4" height="89.1" rx="3" fill="#7c3aed"/>
+<text x="969.4" y="275.9" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">1.67x</text>
+<text x="946.0" y="388.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#0f172a">tight_budget</text>
+<text x="946.0" y="402.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b">256 max tok</text>
+<rect x="1004.9" y="235.2" width="19.4" height="134.8" rx="3" fill="#2563eb"/>
+<text x="1014.6" y="230.2" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">2.53x</text>
+<rect x="1028.3" y="223.6" width="19.4" height="146.4" rx="3" fill="#d97706"/>
+<text x="1038.0" y="218.6" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">2.74x</text>
+<rect x="1051.7" y="181.9" width="19.4" height="188.1" rx="3" fill="#7c3aed"/>
+<text x="1061.4" y="176.9" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="9.2" font-weight="700" fill="#0f172a">3.53x</text>
+<text x="1038.0" y="388.0" text-anchor="middle" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10.2" font-weight="600" fill="#0f172a">step_reviewer</text>
+<text x="1038.0" y="402.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b">2-pass review</text>
+<line x1="28" y1="436" x2="1092" y2="436" stroke="#f1f5f9" stroke-width="1"/>
+<text x="28" y="456" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b">Methodology: single-pass baseline vs. 4 common harness anti-patterns. Zero LLM-as-a-judge; verified via isolated python3 -I subprocesses.</text>
+<text x="1092" y="456" text-anchor="end" font-family="'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace" font-size="10" fill="#94a3b8">github.com/santiberis/unhobble-bench</text>
+</svg>

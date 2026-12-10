@@ -5,6 +5,9 @@ Generate publication-grade SVG charts for unhobble-bench using Python stdlib onl
 Reads canonical 8192-budget JSONL result files and writes:
   - docs/charts/accuracy_vs_tokens.svg
   - docs/charts/latency_cost_mult.svg
+And, when Hard Suite JSONL files exist (results/hard-*.jsonl), also writes:
+  - docs/charts/hard_accuracy_vs_tokens.svg
+  - docs/charts/hard_latency_cost_mult.svg
 """
 
 from __future__ import annotations
@@ -374,7 +377,14 @@ def build_two_panel_svg(
     return "\n".join(parts)
 
 
-def generate_charts(inputs: list[Path], out_dir: Path) -> None:
+def generate_charts(
+    inputs: list[Path],
+    out_dir: Path,
+    *,
+    prefix: str = "",
+    suite_name: str = "Standard Suite",
+    version_tag: str = "unhobble-bench v2.0",
+) -> None:
     records = load_jsonl_files(inputs)
     if not records:
         raise SystemExit(f"No JSONL records found in: {[str(p) for p in inputs]}")
@@ -399,6 +409,12 @@ def generate_charts(inputs: list[Path], out_dir: Path) -> None:
     tok_step = 0.5 if tok_ymax <= 3.5 else 1.0
     tok_ticks = [round(i * tok_step, 2) for i in range(int(tok_ymax / tok_step) + 1)]
 
+    all_base_100 = all(
+        stats[m].get("baseline", {}).get("acc", 0.0) >= 99.9
+        for m in models
+        if "baseline" in stats[m]
+    )
+
     p1_left = render_panel(
         x=20,
         y=82,
@@ -413,8 +429,8 @@ def generate_charts(inputs: list[Path], out_dir: Path) -> None:
         y_ticks=[0, 25, 50, 75, 100],
         y_tick_fmt=lambda v: f"{int(v)}%",
         bar_label_fmt=lambda v: f"{v:.0f}%",
-        ref_line=100.0,
-        ref_label="100% baseline",
+        ref_line=100.0 if all_base_100 else None,
+        ref_label="100% baseline" if all_base_100 else "",
     )
     p1_right = render_panel(
         x=570,
@@ -435,14 +451,15 @@ def generate_charts(inputs: list[Path], out_dir: Path) -> None:
     )
 
     svg1 = build_two_panel_svg(
-        title="unhobble-bench v1.0 — Accuracy vs. Token Overhead Across Frontier Models",
+        title=f"{version_tag} ({suite_name}) — Accuracy vs. Token Overhead",
         subtitle=f"{total_runs} live deterministic runs · 10 tasks × 5 harness arms × {n_models} frontier models · max_tokens = 8192",
         footer="Methodology: single-pass baseline vs. 4 common harness anti-patterns. Zero LLM-as-a-judge; verified via isolated python3 -I subprocesses.",
         models=models,
         panel_left=p1_left,
         panel_right=p1_right,
     )
-    (out_dir / "accuracy_vs_tokens.svg").write_text(svg1, encoding="utf-8")
+    acc_path = out_dir / f"{prefix}accuracy_vs_tokens.svg"
+    acc_path.write_text(svg1, encoding="utf-8")
 
     # Chart 2: Latency Multiplier (x) vs Cost/Pass Multiplier (x)
     max_lat_mult = max(
@@ -507,16 +524,30 @@ def generate_charts(inputs: list[Path], out_dir: Path) -> None:
     )
 
     svg2 = build_two_panel_svg(
-        title="unhobble-bench v1.0 — Latency & Cost-per-Pass Tax of Harness Anti-Patterns",
+        title=f"{version_tag} ({suite_name}) — Latency & Cost-per-Pass Tax",
         subtitle=f"{total_runs} live deterministic runs · 10 tasks × 5 harness arms × {n_models} frontier models · max_tokens = 8192",
         footer="Reference list pricing ($/1M in/out): Gemini 3.8 Flash $0.30/$2.50 · Claude Sonnet 5.5 $3/$15 · Claude Opus $5/$25. N/A when 0/10 pass.",
         models=models,
         panel_left=p2_left,
         panel_right=p2_right,
     )
-    (out_dir / "latency_cost_mult.svg").write_text(svg2, encoding="utf-8")
-    print(f"[make_charts] wrote {out_dir / 'accuracy_vs_tokens.svg'}")
-    print(f"[make_charts] wrote {out_dir / 'latency_cost_mult.svg'}")
+    lat_path = out_dir / f"{prefix}latency_cost_mult.svg"
+    lat_path.write_text(svg2, encoding="utf-8")
+    print(f"[make_charts] wrote {acc_path}")
+    print(f"[make_charts] wrote {lat_path}")
+
+
+STANDARD_DEFAULTS = [
+    "results/gemini-3.8-flash-8192.jsonl",
+    "results/claude-sonnet-8192.jsonl",
+    "results/claude-opus-8192.jsonl",
+]
+
+HARD_DEFAULTS = [
+    "results/hard-gemini-3.8-flash.jsonl",
+    "results/hard-claude-sonnet.jsonl",
+    "results/hard-claude-opus.jsonl",
+]
 
 
 def parse_args() -> argparse.Namespace:
@@ -526,24 +557,53 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "inputs",
         nargs="*",
-        default=[
-            "results/gemini-3.8-flash-8192.jsonl",
-            "results/claude-sonnet-8192.jsonl",
-            "results/claude-opus-8192.jsonl",
-        ],
-        help="JSONL result files to include (default: the 3 canonical 8192 files).",
+        default=[],
+        help="Optional explicit JSONL result files (if omitted, generates Standard + Hard suites).",
     )
     parser.add_argument(
         "--out-dir",
         default="docs/charts",
         help="Directory to write SVG files (default: docs/charts).",
     )
+    parser.add_argument(
+        "--prefix",
+        default="",
+        help="Filename prefix for explicit inputs (e.g., 'hard_').",
+    )
+    parser.add_argument(
+        "--suite-name",
+        default="Standard Suite",
+        help="Suite label shown in SVG titles for explicit inputs.",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    generate_charts([Path(p) for p in args.inputs], Path(args.out_dir))
+    out_dir = Path(args.out_dir)
+    if args.inputs:
+        generate_charts(
+            [Path(p) for p in args.inputs],
+            out_dir,
+            prefix=args.prefix,
+            suite_name=args.suite_name,
+        )
+        return
+
+    generate_charts(
+        [Path(p) for p in STANDARD_DEFAULTS],
+        out_dir,
+        prefix="",
+        suite_name="Standard Suite",
+    )
+    hard_paths = [Path(p) for p in HARD_DEFAULTS if Path(p).exists()]
+    if hard_paths:
+        generate_charts(
+            hard_paths,
+            out_dir,
+            prefix="hard_",
+            suite_name="Hard Suite",
+        )
 
 
 if __name__ == "__main__":
