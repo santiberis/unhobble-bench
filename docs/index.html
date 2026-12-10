@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>unhobble-bench v2.1 — 350-Run 4-Frontier Agent Harness Ablation Benchmark</title>
-  <meta name="description" content="350 live empirical runs (200 Hard across 4 frontier models + 150 Standard across 3 models) testing agent-harness anti-patterns across Gemini 3.8 Flash, Claude Sonnet 5.5, Claude Opus, and Claude Fable 5.2. MIT, zero external dependencies." />
+  <title>unhobble-bench v2.2 — 450-Run 6-Frontier Agent Harness Ablation Benchmark</title>
+  <meta name="description" content="450 live empirical runs (300 Hard across 6 frontier models + 150 Standard across 3 models) testing agent-harness anti-patterns across Gemini 3.8 Flash, Gemini 4 Carbon, Gemini 4 Neon, Claude Sonnet 5.5, Claude Opus, and Claude Fable 5.2. MIT, zero external dependencies." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
@@ -739,7 +739,7 @@
     <div class="topbar-inner">
       <div class="brand">
         <a class="brand-name" href="./">unhobble-bench</a>
-        <span class="brand-badge">350 Live Runs · 4 Frontier Models · MIT</span>
+        <span class="brand-badge">450 Live Runs · 6 Frontier Models · MIT</span>
       </div>
       <div class="topbar-actions">
         <details class="compendium">
@@ -779,13 +779,13 @@
 
   <div class="wrap">
     <header class="hero">
-      <div class="hero-kicker">v2.1 // Empirical Ablation · Wilson 95% CIs &amp; Exact McNemar Tests</div>
-      <h1>Agent Harness Anti-Patterns: 4-Frontier Benchmark</h1>
+      <div class="hero-kicker">v2.2 // Empirical Ablation · Wilson 95% CIs &amp; Exact McNemar Tests</div>
+      <h1>Agent Harness Anti-Patterns: 6-Frontier Benchmark</h1>
       <p class="lead">
-        <strong>350 live deterministic Python coding runs</strong> — <strong>200 Hard Suite</strong> across 4 frontier models (Gemini 3.8 Flash, Claude Sonnet 5.5, Claude Opus, <strong>Claude Fable 5.2</strong>) + <strong>150 Standard Suite</strong> across 3 models (<code>max_tokens=8192</code>, isolated <code>python3 -I</code> assertions). Across all <strong>28 anti-pattern pairs</strong>, not a single harness anti-pattern beat clean <code>baseline</code>.
+        <strong>450 live deterministic Python coding runs</strong> — <strong>300 Hard Suite</strong> across 6 frontier models (Gemini 3.8 Flash, <strong>Gemini 4 Carbon</strong>, <strong>Gemini 4 Neon</strong>, Claude Sonnet 5.5, Claude Opus, Claude Fable 5.2) + <strong>150 Standard Suite</strong> across 3 models (<code>max_tokens=8192</code>, isolated <code>python3 -I</code> assertions). Across all <strong>5 non-starved models (0/32 pairs)</strong>, not a single harness anti-pattern beat clean <code>baseline</code>; on heavy-thinking Gemini 4 Neon, even <code>8192</code> output tokens acted as a tight-budget bottleneck.
       </p>
       <div class="cta-row">
-        <a class="btn primary" href="#table">Interactive 4-Model Table</a>
+        <a class="btn primary" href="#table">Interactive 6-Model Table</a>
         <a class="btn" href="#pooled">Pooled Hard Stats</a>
         <a class="btn" href="#charts">Publication Charts</a>
         <a class="btn" href="#reproduce">1-Command Reproduce</a>
@@ -795,37 +795,39 @@
     <section class="kpi-grid" aria-label="Headline benchmark KPIs">
       <div class="kpi">
         <div class="kpi-eyebrow">Total Live Runs</div>
-        <div class="kpi-val">350</div>
-        <div class="kpi-lbl">200 Hard (4 models) · 150 Standard (3 models)</div>
+        <div class="kpi-val">450</div>
+        <div class="kpi-lbl">300 Hard (6 models) · 150 Standard (3 models)</div>
       </div>
       <div class="kpi">
         <div class="kpi-eyebrow">Anti-Pattern Wins</div>
-        <div class="kpi-val ok">0 / 28</div>
-        <div class="kpi-lbl">0 pairs beat baseline · c = 0 rescues in 160 Hard runs</div>
+        <div class="kpi-val ok">0 / 32*</div>
+        <div class="kpi-lbl">0/32 non-starved pairs · 35/36 total (1 timeout artifact)</div>
       </div>
       <div class="kpi">
         <div class="kpi-eyebrow">Pooled Hard Reviewer</div>
-        <div class="kpi-val danger">90.0% -&gt; 75.0%</div>
-        <div class="kpi-lbl">36/40 [76.9%, 96.0%] vs 30/40 · McNemar p = 0.03125</div>
+        <div class="kpi-val danger">73.3% -&gt; 56.7%</div>
+        <div class="kpi-lbl">44/60 [61.0%, 82.9%] vs 34/60 · McNemar p = 0.0020</div>
       </div>
       <div class="kpi">
         <div class="kpi-eyebrow">Pooled Tight Budget</div>
-        <div class="kpi-val warn">0 / 40 (0.0%)</div>
-        <div class="kpi-lbl">256 tok clamp · McNemar p &lt; 0.0001 · 1.87x avg burn</div>
+        <div class="kpi-val warn">0 / 60 (0.0%)</div>
+        <div class="kpi-lbl">256 tok clamp · McNemar p &lt; 0.0001 · 1.70x avg burn</div>
       </div>
     </section>
 
     <section id="table">
-      <h2>Interactive 4-Model Empirical Table</h2>
-      <p class="sec-sub">Toggle between <strong>Hard Suite (200 runs · 4 models incl. Claude Fable 5.2)</strong> and <strong>Standard Suite (150 runs · 3 models)</strong>, filter by frontier model, or switch between multipliers/statistics and raw averages.</p>
+      <h2>Interactive 6-Model Empirical Table</h2>
+      <p class="sec-sub">Toggle between <strong>Hard Suite (300 runs · 6 models incl. Gemini 4 Carbon &amp; Neon)</strong> and <strong>Standard Suite (150 runs · 3 models)</strong>, filter by frontier model, or switch between multipliers/statistics and raw averages.</p>
       <div class="controls">
         <div class="pill-group" id="suite-filters" role="group" aria-label="Select task suite">
-          <button class="pill active" data-suite="hard" type="button">Hard Suite (200 runs)</button>
+          <button class="pill active" data-suite="hard" type="button">Hard Suite (300 runs)</button>
           <button class="pill" data-suite="standard" type="button">Standard Suite (150 runs)</button>
         </div>
         <div class="pill-group" id="model-filters" role="group" aria-label="Filter by model">
           <button class="pill active" data-model="all" type="button">All Models</button>
           <button class="pill" data-model="gemini-3.8-flash" type="button">Gemini 3.8 Flash</button>
+          <button class="pill" data-model="gemini-4-carbon" type="button">Gemini 4 Carbon</button>
+          <button class="pill" data-model="gemini-4-neon" type="button">Gemini 4 Neon</button>
           <button class="pill" data-model="sonnet" type="button">Claude Sonnet 5.5</button>
           <button class="pill" data-model="opus" type="button">Claude Opus</button>
           <button class="pill" data-model="claude-fable-5-2" type="button">Claude Fable 5.2</button>
@@ -846,8 +848,8 @@
     </section>
 
     <section id="pooled">
-      <h2>Pooled 4-Model Hard Suite Statistical Summary (n = 200 Runs · 40 Paired Trials / Arm)</h2>
-      <p class="sec-sub">Generated deterministically by <code>tools/wilson_mcnemar.py</code> -&gt; <code>results/stats_summary.json</code>. Every discordant pair across all 4 anti-pattern arms moved negatively (<code>c = 0</code> rescues out of 160 runs); both <code>tight_token_budget</code> and <code>per_step_reviewer</code> caused statistically significant regressions (<code>p &lt; 0.05</code>).</p>
+      <h2>Pooled 6-Model Hard Suite Statistical Summary (n = 300 Runs · 60 Paired Trials / Arm)</h2>
+      <p class="sec-sub">Generated deterministically by <code>tools/wilson_mcnemar.py</code> -&gt; <code>results/stats_summary.json</code>. Both <code>tight_token_budget</code> (<code>p &lt; 0.0001</code>) and <code>per_step_reviewer</code> (<code>p = 0.0020</code>, <code>b=10, c=0</code>; still <code>p = 0.0039</code> excluding the single Carbon H09 spend-cap 403) caused statistically significant accuracy regressions (<code>p &lt; 0.05</code>).</p>
       <div class="card">
         <div class="table-wrap">
           <table>
@@ -865,48 +867,48 @@
             <tbody>
               <tr class="baseline-row">
                 <td><span class="arm-code">baseline</span></td>
-                <td><span class="badge ok">36/40 (90.0%)</span></td>
-                <td class="mono">[76.9%, 96.0%]</td>
+                <td><span class="badge ok">44/60 (73.3%)</span></td>
+                <td class="mono">[61.0%, 82.9%]</td>
                 <td><span class="badge neutral">control</span></td>
-                <td class="mono">2,174.7 (1.00x)</td>
-                <td class="mono">23.62s</td>
+                <td class="mono">1,656.5 (1.00x)</td>
+                <td class="mono">28.58s</td>
                 <td class="mono">—</td>
               </tr>
               <tr>
                 <td><span class="arm-code">double_check_prompt</span></td>
-                <td><span class="badge warn">34/40 (85.0%)</span></td>
-                <td class="mono">[70.9%, 92.9%]</td>
+                <td><span class="badge warn">41/60 (68.3%)</span></td>
+                <td class="mono">[55.8%, 78.7%]</td>
                 <td><span class="badge warn">-5.0 pp</span></td>
-                <td class="mono">2,782.8 (1.28x)</td>
-                <td class="mono">30.14s</td>
-                <td class="mono">p = 0.5000 (b=2, c=0)</td>
-              </tr>
-              <tr>
-                <td><span class="arm-code">critical_must_boosters</span></td>
-                <td><span class="badge warn">33/40 (82.5%)</span></td>
-                <td class="mono">[68.1%, 91.3%]</td>
-                <td><span class="badge warn">-7.5 pp</span></td>
-                <td class="mono">2,838.2 (1.31x)</td>
-                <td class="mono">27.38s</td>
+                <td class="mono">2,087.7 (1.26x)</td>
+                <td class="mono">36.72s</td>
                 <td class="mono">p = 0.2500 (b=3, c=0)</td>
               </tr>
               <tr>
+                <td><span class="arm-code">critical_must_boosters</span></td>
+                <td><span class="badge warn">39/60 (65.0%)</span></td>
+                <td class="mono">[52.4%, 75.8%]</td>
+                <td><span class="badge warn">-8.3 pp</span></td>
+                <td class="mono">2,122.2 (1.28x)</td>
+                <td class="mono">36.88s</td>
+                <td class="mono">p = 0.1797 (b=7, c=2*)</td>
+              </tr>
+              <tr>
                 <td><span class="arm-code">tight_token_budget</span></td>
-                <td><span class="badge bad">0/40 (0.0%)</span></td>
-                <td class="mono">[0.0%, 8.8%]</td>
-                <td><span class="badge bad">-90.0 pp</span></td>
-                <td class="mono">4,076.1 (1.87x)</td>
-                <td class="mono">11.53s</td>
-                <td class="mono"><span class="sig-tag">p &lt; 0.0001</span> (b=36, c=0, sig.)</td>
+                <td><span class="badge bad">0/60 (0.0%)</span></td>
+                <td class="mono">[0.0%, 6.0%]</td>
+                <td><span class="badge bad">-73.3 pp</span></td>
+                <td class="mono">2,817.0 (1.70x)</td>
+                <td class="mono">8.80s</td>
+                <td class="mono"><span class="sig-tag">p &lt; 0.0001</span> (b=44, c=0, sig.)</td>
               </tr>
               <tr>
                 <td><span class="arm-code">per_step_reviewer</span></td>
-                <td><span class="badge bad">30/40 (75.0%)</span></td>
-                <td class="mono">[59.8%, 85.8%]</td>
-                <td><span class="badge bad">-15.0 pp</span></td>
-                <td class="mono">6,782.1 (3.12x)</td>
-                <td class="mono">56.07s</td>
-                <td class="mono"><span class="sig-tag">p = 0.03125</span> (b=6, c=0, sig.)</td>
+                <td><span class="badge bad">34/60 (56.7%)</span></td>
+                <td class="mono">[44.1%, 68.4%]</td>
+                <td><span class="badge bad">-16.6 pp</span></td>
+                <td class="mono">5,110.3 (3.08x)</td>
+                <td class="mono">67.05s</td>
+                <td class="mono"><span class="sig-tag">p = 0.0020</span> (b=10, c=0, sig.)</td>
               </tr>
             </tbody>
           </table>
@@ -972,11 +974,12 @@
         <div class="prose-card">
           <h3>Transparent Anomaly Notes</h3>
           <ul>
+            <li><strong>Gemini 4 Carbon (Hard Suite, n = 50):</strong> Non-ceiling 7/10 (70.0%) baseline; <code>double_check_prompt</code> stayed flat at 7/10 (0 rescues); <code>critical_must_boosters</code> dropped to 4/10 (-30 pp, doubling 8,192 thinking-cap exhaustion from 3/10 to 6/10); <code>per_step_reviewer</code> dropped to 4/10 (2.52x tok, 2.17x lat; 1 call H09 pass 2 hit GCP project spend-cap HTTP 403 — excluding H09: 4/9 = 44.4% vs 7/10 baseline).</li>
+            <li><strong>Gemini 4 Neon (Hard Suite, n = 50 — thinking-cap bottleneck):</strong> Under the identical <code>maxOutputTokens=8192</code> + 120s timeout harness, Neon's heavy internal reasoning exhausted the shared cap on 5/10 baseline (plus 4 timeouts -> 1/10) and 10/10 <code>double_check_prompt</code> (0/10). The 2/10 on <code>critical_must_boosters</code> (<code>c=2</code>, <code>p = 1.0000</code>) occurred on H07/H08 where baseline timed out. 4 <code>per_step_reviewer</code> calls hit the GCP spend-cap HTTP 403. Finding: for heavy-thinking models, even 8,192 output tokens behaves as a <code>tight_token_budget</code> anti-pattern.</li>
             <li><strong>Claude Fable 5.2 (Hard Suite, n = 50):</strong> Scored 10/10 (100.0%, CI [72.2%, 100.0%]) on <code>baseline</code>, <code>double_check_prompt</code> (1.25x tok), <code>critical_must_boosters</code> (1.33x tok), and <code>per_step_reviewer</code> (3.18x tok, 3.14x lat, 2.98x cost/pass, 0 pp gain), while collapsing to 0/10 on <code>tight_token_budget</code> (p = 0.0020).</li>
-            <li><strong>Hard Suite — Gemini <code>per_step_reviewer</code> (1/10):</strong> 2 HTTP 120s read timeouts (H02, H06) + broke 3 passing solutions. Even excluding timeouts: 1/8 (12.5%) vs. 6/10 (60%) baseline.</li>
+            <li><strong>Hard Suite — Gemini 3.8 Flash <code>per_step_reviewer</code> (1/10):</strong> 2 HTTP 120s read timeouts (H02, H06) + broke 3 passing solutions. Even excluding timeouts: 1/8 (12.5%) vs. 6/10 (60%) baseline.</li>
             <li><strong>Hard Suite — Claude timeouts on H04 (Thompson NFA):</strong> Clean <code>baseline</code> solved H04 in 16.1s (Sonnet) and 22.8s (Opus), whereas bloated arms hit the 180s CLI timeout on H04.</li>
-            <li><strong>Claude CLI <code>tight_token_budget</code> (256 tok):</strong> Exceeding 256 output tokens triggers internal CLI retries before returning <code>max_output_tokens</code>, multiplying token burn up to 2.94x while scoring 0/40 on Hard Suite.</li>
-            <li><strong>Thinking headroom finding:</strong> On Gemini 3.8 Flash's Standard <code>baseline</code>, <code>max_tokens=2048</code> scored <strong>5/10 (50%)</strong> vs. <strong>10/10 (100%)</strong> at <code>8192</code> because thinking tokens consume the output cap.</li>
+            <li><strong>Claude CLI <code>tight_token_budget</code> (256 tok):</strong> Exceeding 256 output tokens triggers internal CLI retries before returning <code>max_output_tokens</code>, multiplying token burn up to 2.94x while scoring 0/60 on Hard Suite.</li>
           </ul>
         </div>
       </div>
@@ -1002,7 +1005,7 @@ python3 tools/make_charts.py</pre>
     </section>
 
     <footer>
-      <div>unhobble-bench v2.1 · 350 Live Runs · 4 Frontier Models · MIT License · santiberis</div>
+      <div>unhobble-bench v2.2 · 450 Live Runs · 6 Frontier Models · MIT License · santiberis</div>
       <div>
         <a href="https://github.com/santiberis/unhobble-bench/blob/main/RESULTS.md" target="_blank" rel="noopener">RESULTS.md</a> ·
         <a href="https://github.com/santiberis/unhobble-bench/blob/main/results/stats_summary.json" target="_blank" rel="noopener">stats_summary.json</a> ·
@@ -1018,6 +1021,8 @@ python3 tools/make_charts.py</pre>
 
       const MODELS = {
         "gemini-3.8-flash": { label: "Gemini 3.8 Flash", color: "#38BDF8" },
+        "gemini-4-carbon": { label: "Gemini 4 Carbon", color: "#A78BFA" },
+        "gemini-4-neon": { label: "Gemini 4 Neon", color: "#22D3EE" },
         "sonnet": { label: "Claude Sonnet 5.5", color: "#F59E0B" },
         "opus": { label: "Claude Opus", color: "#10B981" },
         "claude-fable-5-2": { label: "Claude Fable 5.2", color: "#CBD5E1" }
@@ -1030,6 +1035,18 @@ python3 tools/make_charts.py</pre>
           { model: "gemini-3.8-flash", arm: "critical_must_boosters", pass: 4, n: 10, acc: 40.0, ci: "[16.8%, 68.7%]", delta: -20.0, p: 0.5000, tok: 751, tokM: 0.94, lat: 48.56, latM: 0.95, cost: 0.01298, cpp: 0.00325, cppM: 1.33, note: "2 API timeouts (H01, H09); fixed 0" },
           { model: "gemini-3.8-flash", arm: "tight_token_budget", pass: 0, n: 10, acc: 0.0, ci: "[0.0%, 27.8%]", delta: -60.0, p: 0.03125, tok: 274, tokM: 0.34, lat: 3.38, latM: 0.07, cost: 0.00104, cpp: null, cppM: null, note: "256-token truncation (sig.)" },
           { model: "gemini-3.8-flash", arm: "per_step_reviewer", pass: 1, n: 10, acc: 10.0, ci: "[1.8%, 40.4%]", delta: -50.0, p: 0.0625, tok: 2023, tokM: 2.53, lat: 81.99, latM: 1.60, cost: 0.02668, cpp: 0.02668, cppM: 10.96, note: "2 timeouts + broke 3 passing runs" },
+
+          { model: "gemini-4-carbon", arm: "baseline", pass: 7, n: 10, acc: 70.0, ci: "[39.7%, 89.2%]", delta: null, p: null, tok: 1013, tokM: 1.00, lat: 46.89, latM: 1.00, cost: 0.0, cpp: null, cppM: null, note: "Non-ceiling baseline (70%); 3 thinking-cap" },
+          { model: "gemini-4-carbon", arm: "double_check_prompt", pass: 7, n: 10, acc: 70.0, ci: "[39.7%, 89.2%]", delta: 0.0, p: 1.0000, tok: 1067, tokM: 1.05, lat: 45.96, latM: 0.98, cost: 0.0, cpp: null, cppM: null, note: "0 rescues; identical 7/10 pass set" },
+          { model: "gemini-4-carbon", arm: "critical_must_boosters", pass: 4, n: 10, acc: 40.0, ci: "[16.8%, 68.7%]", delta: -30.0, p: 0.2500, tok: 774, tokM: 0.76, lat: 59.03, latM: 1.26, cost: 0.0, cpp: null, cppM: null, note: "Doubled 8192 thinking-cap failures (3->6)" },
+          { model: "gemini-4-carbon", arm: "tight_token_budget", pass: 0, n: 10, acc: 0.0, ci: "[0.0%, 27.8%]", delta: -70.0, p: 0.0156, tok: 299, tokM: 0.29, lat: 3.79, latM: 0.08, cost: 0.0, cpp: null, cppM: null, note: "256-token truncation (sig.)" },
+          { model: "gemini-4-carbon", arm: "per_step_reviewer", pass: 4, n: 10, acc: 40.0, ci: "[16.8%, 68.7%]", delta: -30.0, p: 0.2500, tok: 2557, tokM: 2.52, lat: 101.82, latM: 2.17, cost: 0.0, cpp: null, cppM: null, note: "Broke H02,H05; 1 spend-cap 403 (H09)" },
+
+          { model: "gemini-4-neon", arm: "baseline", pass: 1, n: 10, acc: 10.0, ci: "[1.8%, 40.4%]", delta: null, p: null, tok: 227, tokM: 1.00, lat: 30.12, latM: 1.00, cost: 0.0, cpp: null, cppM: null, note: "5 thinking-cap (8192) + 4 120s timeouts" },
+          { model: "gemini-4-neon", arm: "double_check_prompt", pass: 0, n: 10, acc: 0.0, ci: "[0.0%, 27.8%]", delta: -10.0, p: 1.0000, tok: 328, tokM: 1.44, lat: 53.82, latM: 1.79, cost: 0.0, cpp: null, cppM: null, note: "10/10 thinking-cap exhaustion" },
+          { model: "gemini-4-neon", arm: "critical_must_boosters", pass: 2, n: 10, acc: 20.0, ci: "[5.7%, 51.0%]", delta: 10.0, p: 1.0000, tok: 607, tokM: 2.67, lat: 52.73, latM: 1.75, cost: 0.0, cpp: null, cppM: null, note: "Passed H07/H08 (timed out on base); broke H10" },
+          { model: "gemini-4-neon", arm: "tight_token_budget", pass: 0, n: 10, acc: 0.0, ci: "[0.0%, 27.8%]", delta: -10.0, p: 1.0000, tok: 299, tokM: 1.32, lat: 2.88, latM: 0.10, cost: 0.0, cpp: null, cppM: null, note: "256-token truncation" },
+          { model: "gemini-4-neon", arm: "per_step_reviewer", pass: 0, n: 10, acc: 0.0, ci: "[0.0%, 27.8%]", delta: -10.0, p: 1.0000, tok: 977, tokM: 4.30, lat: 76.19, latM: 2.53, cost: 0.0, cpp: null, cppM: null, note: "4 thinking-cap + 4 spend-cap 403 + 2 fail" },
 
           { model: "sonnet", arm: "baseline", pass: 10, n: 10, acc: 100.0, ci: "[72.2%, 100.0%]", delta: null, p: null, tok: 2186, tokM: 1.00, lat: 9.21, latM: 1.00, cost: 0.21811, cpp: 0.02181, cppM: 1.00, note: "" },
           { model: "sonnet", arm: "double_check_prompt", pass: 10, n: 10, acc: 100.0, ci: "[72.2%, 100.0%]", delta: 0.0, p: 1.0000, tok: 2809, tokM: 1.29, lat: 15.05, latM: 1.63, cost: 0.30309, cpp: 0.03031, cppM: 1.39, note: "" },
@@ -1109,7 +1126,7 @@ python3 tools/make_charts.py</pre>
             "</tr>";
 
           if (rows.length === 0) {
-            body.innerHTML = '<tr><td colspan="10" class="empty-state">Claude Fable 5.2 was evaluated on the <strong>Hard Suite (n = 50)</strong>. Switch to <strong>Hard Suite</strong> or <strong>All Models</strong> to inspect those runs.</td></tr>';
+            body.innerHTML = '<tr><td colspan="10" class="empty-state">This model was evaluated on the <strong>Hard Suite (n = 50)</strong>. Switch to <strong>Hard Suite</strong> or <strong>All Models</strong> to inspect those runs.</td></tr>';
             return;
           }
 
@@ -1140,7 +1157,7 @@ python3 tools/make_charts.py</pre>
             "</tr>";
 
           if (rows.length === 0) {
-            body.innerHTML = '<tr><td colspan="8" class="empty-state">Claude Fable 5.2 was evaluated on the <strong>Hard Suite (n = 50)</strong>. Switch to <strong>Hard Suite</strong> or <strong>All Models</strong> to inspect those runs.</td></tr>';
+            body.innerHTML = '<tr><td colspan="8" class="empty-state">This model was evaluated on the <strong>Hard Suite (n = 50)</strong>. Switch to <strong>Hard Suite</strong> or <strong>All Models</strong> to inspect those runs.</td></tr>';
             return;
           }
 
