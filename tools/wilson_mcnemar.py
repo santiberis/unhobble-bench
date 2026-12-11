@@ -222,14 +222,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Compute exact Wilson 95% CIs and paired McNemar tests for unhobble-bench."
     )
+    default_results_dir = Path(__file__).resolve().parent.parent / "results"
     parser.add_argument(
         "--results-dir",
-        default="/Users/santiagoberistain/unhobble-bench/results",
+        default=str(default_results_dir),
         help="Directory containing benchmark result JSON/JSONL files.",
     )
     parser.add_argument(
         "--out",
-        default="/Users/santiagoberistain/unhobble-bench/results/stats_summary.json",
+        default=str(default_results_dir / "stats_summary.json"),
         help="Output JSON path for stats summary.",
     )
     args = parser.parse_args()
