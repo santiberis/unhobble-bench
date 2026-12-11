@@ -114,6 +114,7 @@ class LLMCallResult:
     input_tokens: int
     output_tokens: int
     latency_s: float
+    thinking_tokens: int = 0
 
 
 def estimate_cost_usd(
@@ -196,8 +197,11 @@ def call_gemini(
     base_url: str | None = None,
 ) -> LLMCallResult:
     root = (base_url or "https://generativelanguage.googleapis.com").rstrip("/")
-    url = f"{root}/v1beta/models/{model}:generateContent?key={api_key}"
-    headers = {"content-type": "application/json"}
+    url = f"{root}/v1beta/models/{model}:generateContent"
+    headers = {
+        "content-type": "application/json",
+        "x-goog-api-key": api_key,
+    }
     payload = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": user}]}],
@@ -215,10 +219,13 @@ def call_gemini(
     )
     text = "\n".join(p.get("text", "") for p in parts if "text" in p)
     usage = resp.get("usageMetadata", {})
+    thinking_tokens = int(usage.get("thoughtsTokenCount", 0) or 0)
+    candidates_tokens = int(usage.get("candidatesTokenCount", 0) or 0)
     return LLMCallResult(
         text=text,
-        input_tokens=int(usage.get("promptTokenCount", 0)),
-        output_tokens=int(usage.get("candidatesTokenCount", 0)),
+        input_tokens=int(usage.get("promptTokenCount", 0) or 0),
+        output_tokens=candidates_tokens + thinking_tokens,
+        thinking_tokens=thinking_tokens,
         latency_s=dt,
     )
 
@@ -442,6 +449,7 @@ def run_task_arm(
             "passed": False,
             "input_tokens": 0,
             "output_tokens": 0,
+            "thinking_tokens": 0,
             "total_tokens": 0,
             "llm_calls": 2 if arm["use_reviewer"] else 1,
             "latency_s": 0.0,
@@ -451,6 +459,7 @@ def run_task_arm(
 
     total_in = 0
     total_out = 0
+    total_thinking = 0
     total_latency = 0.0
     llm_calls = 0
 
@@ -467,6 +476,7 @@ def run_task_arm(
         )
         total_in += res1.input_tokens
         total_out += res1.output_tokens
+        total_thinking += res1.thinking_tokens
         total_latency += res1.latency_s
         llm_calls += 1
         final_text = res1.text
@@ -494,6 +504,7 @@ def run_task_arm(
             )
             total_in += res2.input_tokens
             total_out += res2.output_tokens
+            total_thinking += res2.thinking_tokens
             total_latency += res2.latency_s
             llm_calls += 1
             final_text = res2.text
@@ -514,6 +525,7 @@ def run_task_arm(
         "passed": passed,
         "input_tokens": total_in,
         "output_tokens": total_out,
+        "thinking_tokens": total_thinking,
         "total_tokens": total_in + total_out,
         "llm_calls": llm_calls,
         "latency_s": round(total_latency, 3),
