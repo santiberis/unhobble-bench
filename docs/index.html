@@ -794,9 +794,9 @@
 
     <section class="kpi-grid" aria-label="Headline benchmark KPIs">
       <div class="kpi">
-        <div class="kpi-eyebrow">Total Live Runs</div>
+        <div class="kpi-eyebrow">Matched-Budget Runs</div>
         <div class="kpi-val">450</div>
-        <div class="kpi-lbl">300 Hard (6 models) · 150 Standard (3 models)</div>
+        <div class="kpi-lbl">300 Hard (6 models) · 150 Std (3 models; 500 total JSONL incl. 50 pre-8192)</div>
       </div>
       <div class="kpi">
         <div class="kpi-eyebrow">Anti-Pattern Wins</div>
@@ -967,7 +967,9 @@
           <ul>
             <li><strong>Deterministic verification:</strong> Every solution is extracted from the final fenced <code>```python```</code> block and executed against strict assertions via <code>python3 -I</code> with a 5s timeout.</li>
             <li><strong>Identical budget:</strong> All 4 non-tight arms use <code>max_tokens=8192</code>; <code>tight_token_budget</code> clamps output to <code>256</code> tokens.</li>
-            <li><strong>Providers:</strong> Gemini 3.8 Flash via direct Gemini API (<code>temperature=0.0</code>); Claude Sonnet 5.5, Claude Opus, and Claude Fable 5.2 via logged-in <code>claude -p --tools "" --safe-mode</code> ($0 extra API billing; list-price equivalent computed from exact reported tokens).</li>
+            <li><strong>Providers &amp; CLI System-Prompt Caveat:</strong> Gemini arms run via direct Gemini API (<code>temperature=0.0</code>); Claude Sonnet 5.5, Claude Opus, and Claude Fable 5.2 run via logged-in <code>claude -p --tools "" --safe-mode</code> ($0 extra API billing) and therefore <strong>inherit Claude Code's base system prompt</strong> — making them a valid <strong>paired within-CLI ablation</strong>, though not raw bare-API prompts.</li>
+            <li><strong>Suite Count Reconciliation (150 vs. 200 Standard):</strong> Matched-budget (<code>8192</code>) Standard Suite = <strong>150 runs</strong> (3 models × 50); <code>results/stats_summary.json</code> reports <strong>200 Standard records</strong> (<code>paired_n = 40</code>, 500 total) because <code>results/</code> also archives the earlier 50-run pre-<code>8192</code> <code>gemini-3.8-flash.jsonl</code> log.</li>
+            <li><strong>Token Accounting on <code>tight_token_budget</code> (1.70x avg):</strong> The <code>256</code>-cap arm reports <code>2,817.0</code> avg tokens (<code>1.70x</code>) because logged totals include <strong>input tokens + Claude CLI internal retries</strong> on truncated outputs.</li>
             <li><strong>Non-ceiling validation (Hard Suite):</strong> <code>tasks/tasks_10_hard.json</code> tests Myers shortest-edit-script diff, no-eval math parser, thread-safe token bucket, linear-time Thompson NFA regex, 5-field Vixie cron, strict Bencode, iterative Tarjan SCC, MVCC Snapshot Isolation KV store, RFC-9112 chunked HTTP decoder, and O(1) thread-safe LFU cache.</li>
           </ul>
         </div>
@@ -975,7 +977,7 @@
           <h3>Transparent Anomaly Notes</h3>
           <ul>
             <li><strong>Gemini 4 Carbon (Hard Suite, n = 50):</strong> Non-ceiling 7/10 (70.0%) baseline; <code>double_check_prompt</code> stayed flat at 7/10 (0 rescues); <code>critical_must_boosters</code> dropped to 4/10 (-30 pp, doubling 8,192 thinking-cap exhaustion from 3/10 to 6/10); <code>per_step_reviewer</code> dropped to 4/10 (2.52x tok, 2.17x lat; 1 call H09 pass 2 hit GCP project spend-cap HTTP 403 — excluding H09: 4/9 = 44.4% vs 7/10 baseline).</li>
-            <li><strong>Gemini 4 Neon (Hard Suite, n = 50 — thinking-cap bottleneck):</strong> Under the identical <code>maxOutputTokens=8192</code> + 120s timeout harness, Neon's heavy internal reasoning exhausted the shared cap on 5/10 baseline (plus 4 timeouts -> 1/10) and 10/10 <code>double_check_prompt</code> (0/10). The 2/10 on <code>critical_must_boosters</code> (<code>c=2</code>, <code>p = 1.0000</code>) occurred on H07/H08 where baseline timed out. 4 <code>per_step_reviewer</code> calls hit the GCP spend-cap HTTP 403. Finding: for heavy-thinking models, even 8,192 output tokens behaves as a <code>tight_token_budget</code> anti-pattern.</li>
+            <li><strong>Gemini 4 Neon (Hard Suite, n = 50 — thinking-cap + 403 caveat):</strong> Neon's <code>1/10</code> baseline reflects shared <code>maxOutputTokens=8192</code> thinking-cap exhaustion (5/10) + 120s HTTP timeouts (4/10) under the uniform harness budget. In total, 5 calls at the end of the Carbon/Neon batch hit a GCP project HTTP 403 spend cap (4 Neon reviewer + 1 Carbon H09 reviewer); excluding Carbon H09 keeps <code>per_step_reviewer</code> significant at <code>p = 0.0039 &lt; 0.005</code>.</li>
             <li><strong>Claude Fable 5.2 (Hard Suite, n = 50):</strong> Scored 10/10 (100.0%, CI [72.2%, 100.0%]) on <code>baseline</code>, <code>double_check_prompt</code> (1.25x tok), <code>critical_must_boosters</code> (1.33x tok), and <code>per_step_reviewer</code> (3.18x tok, 3.14x lat, 2.98x cost/pass, 0 pp gain), while collapsing to 0/10 on <code>tight_token_budget</code> (p = 0.0020).</li>
             <li><strong>Hard Suite — Gemini 3.8 Flash <code>per_step_reviewer</code> (1/10):</strong> 2 HTTP 120s read timeouts (H02, H06) + broke 3 passing solutions. Even excluding timeouts: 1/8 (12.5%) vs. 6/10 (60%) baseline.</li>
             <li><strong>Hard Suite — Claude timeouts on H04 (Thompson NFA):</strong> Clean <code>baseline</code> solved H04 in 16.1s (Sonnet) and 22.8s (Opus), whereas bloated arms hit the 180s CLI timeout on H04.</li>

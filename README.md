@@ -1,6 +1,6 @@
 # unhobble-bench v2.2
 
-**Independent 450-run 6-frontier benchmark measuring the accuracy, token, latency, and cost impact of common agent-harness anti-patterns.**
+**Independent 450-run matched-budget (500 total archived records) 6-frontier benchmark measuring the accuracy, token, latency, and cost impact of common agent-harness anti-patterns.**
 
 - **Live Results & Interactive Dashboard:** https://santiberis.github.io/unhobble-bench/
 - **Full Empirical Report:** [RESULTS.md](RESULTS.md) · [RESULTS-HARD-3MODEL.md](RESULTS-HARD-3MODEL.md) · [RESULTS-3MODEL.md](RESULTS-3MODEL.md)
@@ -11,9 +11,11 @@
 
 ![Hard Suite Latency and Cost per Pass Multipliers](docs/charts/hard_latency_cost_mult.svg)
 
-## Headline Findings (`n = 300` Live Runs: 150 Hard Suite + 150 Standard Suite)
+## Headline Findings (`n = 450` Matched-Budget Live Runs: 300 Hard Suite + 150 Standard Suite; `500` Total Records in `stats_summary.json`)
 
-Across **all 300 live runs** (`0 / 24` anti-pattern arm-model pairs), **not a single harness anti-pattern beat clean `baseline`** — even on the Hard Suite where Gemini 3.8 Flash's baseline was **60%** (no ceiling effect).
+> **Suite Count Reconciliation (`150` vs. `200` Standard Suite):** The headline matched-budget (`max_tokens=8192`) dataset contains **450 runs** — **300 Hard Suite** (6 models × 50) + **150 Standard Suite** (3 models × 50: `claude-opus-8192.jsonl`, `claude-sonnet-8192.jsonl`, `gemini-3.8-flash-8192.jsonl`). `results/stats_summary.json` aggregates **500 total records** (**300 Hard** + **200 Standard**, `paired_n = 40` across 3 listed models) because `results/` also retains the earlier 50-run pre-`8192` `gemini-3.8-flash.jsonl` log (`5/10` baseline prior to raising `maxOutputTokens` to `8192`).
+
+Across **the initial 3-model matched-budget runs** (`n = 300`: 150 Hard + 150 Standard, `0 / 24` anti-pattern arm-model pairs), **not a single harness anti-pattern beat clean `baseline`** — even on the Hard Suite where Gemini 3.8 Flash's baseline was **60%** (no ceiling effect).
 
 ### Hard Suite (`tasks/tasks_10_hard.json`, `n = 150` Live Runs)
 
@@ -55,6 +57,13 @@ Adding **Claude Fable 5.2**, **Gemini 4 Carbon**, and **Gemini 4 Neon** (`result
 
 Both `tight_token_budget` (`p < 0.0001`) and `per_step_reviewer` (`p = 0.0020`, `b=10, c=0`; still `p = 0.0039` excluding the single Carbon H09 spend-cap 403) caused statistically significant accuracy regressions (`p < 0.05`). *\*Both `c=2` discordant passes on `critical_must_boosters` were Gemini 4 Neon H07/H08 where baseline hit the 120s HTTP timeout.*
 
+## Methodological Caveats
+
+1. **Claude CLI system-prompt inheritance (`Sonnet`, `Opus`, `Fable`):** The three `claude-cli` arms execute via `claude -p --tools "" --safe-mode` and therefore inherit Claude Code's base system prompt and CLI wrapper. This makes them a valid **paired within-CLI ablation** relative to the CLI `baseline`, though not raw bare-API prompts.
+2. **Token accounting on `tight_token_budget` (`256` cap → `1.70x` avg tokens):** Reported token totals (`2,817.0` avg on Hard Suite) include **input tokens + Claude CLI internal retries** triggered when outputs hit `max_output_tokens`, not just the 256-token output cap.
+3. **Gemini 4 Neon `1/10` baseline & GCP HTTP 403 spend-cap failures:** Neon's `1/10` baseline reflects **shared `maxOutputTokens=8192` thinking-cap exhaustion (5/10) + 120s HTTP timeouts (4/10)** under the uniform harness budget, rather than pure coding inability. In addition, 5 calls at the end of the Carbon/Neon batch hit a GCP project HTTP 403 spend cap (4 Neon `per_step_reviewer` calls + 1 Carbon H09 `per_step_reviewer` call); excluding Carbon H09 keeps `per_step_reviewer` significant at **`p = 0.0039 < 0.005`**.
+4. **Pooled pairing & ceiling structure:** The pooled Hard Suite table aggregates 60 model × task pairs (6 models × 10 shared tasks, single run per cell), so tasks are shared across models; all three Claude models scored 10/10 at baseline (ceiling), so accuracy variance comes primarily from the Gemini models.
+
 *See [RESULTS.md](RESULTS.md) for exact footnotes, timeout/anomaly notes, and both Standard & Hard Suite SVG charts.*
 
 ## Ablation Arms
@@ -69,8 +78,8 @@ Both `tight_token_budget` (`p < 0.0001`) and `per_step_reviewer` (`p = 0.0020`, 
 
 ## Task Suites
 
-1. **`tasks/tasks_10_hard.json` (Hard Suite — 150 runs):** 10 genuinely harder algorithmic, parser, state-machine, and concurrency-safe tasks with strict adversarial test suites (Myers shortest-edit-script diff, no-eval recursive-descent math parser, thread-safe token bucket, linear-time Thompson NFA regex matcher, full 5-field Vixie cron calendar, strict canonical Bencode codec, iterative Tarjan SCC longest path, Snapshot-Isolation MVCC KV store, RFC-9112 chunked HTTP decoder with trailers, and thread-safe O(1) LFU cache).
-2. **`tasks/tasks_10.json` (Standard Suite — 150 runs):** 10 deterministic Python coding & debugging tasks (interval merging, explicit-clock TTL-LRU cache, SemVer 2.0.0 sorting, 2-field cron, lex DAG toposort, Hamilton cent allocation, RFC-4180 CSV parser, sliding-window rate limiter, non-mutating deep merge, digit-safe RLE).
+1. **`tasks/tasks_10_hard.json` (Hard Suite — 300 matched-budget runs across 6 models):** 10 genuinely harder algorithmic, parser, state-machine, and concurrency-safe tasks with strict adversarial test suites (Myers shortest-edit-script diff, no-eval recursive-descent math parser, thread-safe token bucket, linear-time Thompson NFA regex matcher, full 5-field Vixie cron calendar, strict canonical Bencode codec, iterative Tarjan SCC longest path, Snapshot-Isolation MVCC KV store, RFC-9112 chunked HTTP decoder with trailers, and thread-safe O(1) LFU cache).
+2. **`tasks/tasks_10.json` (Standard Suite — 150 matched-budget `8192` runs across 3 models; 200 total archived records in `stats_summary.json` incl. 50-run pre-`8192` Gemini 3.8 Flash log):** 10 deterministic Python coding & debugging tasks (interval merging, explicit-clock TTL-LRU cache, SemVer 2.0.0 sorting, 2-field cron, lex DAG toposort, Hamilton cent allocation, RFC-4180 CSV parser, sliding-window rate limiter, non-mutating deep merge, digit-safe RLE).
 
 ## Quickstart
 
